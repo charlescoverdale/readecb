@@ -30,3 +30,33 @@ test_that("parse_ecb_date returns NA for unrecognised formats", {
   result <- readecb:::parse_ecb_date(x)
   expect_true(all(is.na(result)))
 })
+
+test_that("ecb_request sets connect and stall timeouts", {
+  req <- readecb:::ecb_request("https://data-api.ecb.europa.eu/service/data/FM/x")
+  expect_equal(req$options$connecttimeout, 20L)
+  expect_equal(req$options$low_speed_limit, 1L)
+  expect_equal(req$options$low_speed_time, 60L)
+  expect_null(req$options$timeout_ms)
+})
+
+test_that("readecb.timeout adds a hard cap and is validated", {
+  op <- options(readecb.timeout = 90)
+  on.exit(options(op), add = TRUE)
+  req <- readecb:::ecb_request("https://data-api.ecb.europa.eu/service/data/FM/x")
+  expect_equal(req$options$timeout_ms, 90000)
+
+  options(readecb.timeout = "soon")
+  expect_error(readecb:::ecb_request("https://example.org"), "readecb.timeout")
+})
+
+test_that("a stalled transfer surfaces as the informative connection error", {
+  op <- options(readecb.cache_dir = tempfile("readecb-cache-"))
+  on.exit(options(op), add = TRUE)
+  httr2::local_mocked_responses(function(req) {
+    stop("Timeout was reached [data-api.ecb.europa.eu]: Operation too slow")
+  })
+  expect_error(
+    readecb:::ecb_fetch("FM", "x", cache = FALSE),
+    "Failed to connect to the ECB Data Portal API"
+  )
+})

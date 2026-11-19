@@ -29,6 +29,38 @@ ecb_cache_fresh <- function(path) {
   as.numeric(age) < ecb_cache_ttl()
 }
 
+#' Build a request to the ECB Data Portal with stall protection
+#'
+#' httr2 sets no transfer timeout, so a server that accepts the connection
+#' and then stops sending would hang the session indefinitely (seen on
+#' 2026-11-17, when the EURIBOR request hung for over 10 minutes). These
+#' options abort a connection that takes over 20 seconds to open, or a
+#' transfer that moves under 1 byte per second for 60 seconds, while
+#' letting a slow but progressing download finish. Set the
+#' `readecb.timeout` option to a number of seconds for a hard cap on the
+#' whole request as well.
+#' @param url Character. The full request URL.
+#' @return An httr2 request.
+#' @noRd
+ecb_request <- function(url) {
+  req <- httr2::request(url)
+  req <- httr2::req_options(
+    req,
+    connecttimeout = 20L,
+    low_speed_limit = 1L,
+    low_speed_time = 60L
+  )
+  timeout <- getOption("readecb.timeout", default = NULL)
+  if (!is.null(timeout)) {
+    if (!is.numeric(timeout) || length(timeout) != 1L || is.na(timeout) ||
+        timeout <= 0) {
+      cli::cli_abort("Option {.code readecb.timeout} must be a single positive number of seconds.")
+    }
+    req <- httr2::req_timeout(req, timeout)
+  }
+  req
+}
+
 #' Fetch data from the ECB Data Portal API
 #'
 #' @param dataflow Character. The dataflow identifier (e.g. "EXR", "FM").
@@ -65,7 +97,7 @@ ecb_fetch <- function(dataflow, key, from = NULL, to = NULL, cache = TRUE) {
   )
   full_url <- paste0(url, "?", query_string)
 
-  req <- httr2::request(full_url)
+  req <- ecb_request(full_url)
   req <- httr2::req_throttle(req, rate = 5 / 10)
   req <- httr2::req_retry(
     req, max_tries = 4L, backoff = ~ 8,

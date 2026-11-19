@@ -1,3 +1,15 @@
+# readecb (development version)
+
+* Requests to the ECB Data Portal now time out instead of hanging. httr2
+  sets no transfer timeout, so a server that accepted the connection and
+  then stalled froze the R session indefinitely: on 2026-11-17 an
+  `ecb_euribor()` request hung for over 10 minutes. Every request now gives
+  up if the connection takes more than 20 seconds to open or the transfer
+  stalls for 60 seconds, and reports the usual "Failed to connect to the
+  ECB Data Portal API" error. Slow but progressing downloads still finish.
+  Set `options(readecb.timeout = <seconds>)` for a hard cap on the whole
+  request. This affected every data function and `list_ecb_dataflows()`.
+
 # readecb 0.1.5
 
 Data-correctness release. Bulgaria joined the euro on 1 January 2026, and

@@ -72,7 +72,7 @@ list_ecb_dataflows <- function(cache = TRUE) {
 
   cli::cli_progress_step("Fetching ECB dataflow list")
   url <- "https://data-api.ecb.europa.eu/service/dataflow/ECB"
-  req <- httr2::request(url)
+  req <- ecb_request(url)
   req <- httr2::req_headers(req, Accept = "application/xml")
   req <- httr2::req_retry(req, max_tries = 3L, backoff = ~ 2)
   # Return HTTP errors as responses so a refusal is reported as one, not
