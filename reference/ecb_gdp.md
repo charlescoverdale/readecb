@@ -50,7 +50,7 @@ try({
   ecb_gdp(from = "2020")
 })
 #> ℹ Fetching euro area GDP
-#> ✔ Fetching euro area GDP [179ms]
+#> ✔ Fetching euro area GDP [4.4s]
 #> 
 #>          date   value
 #> 1  2020-01-01 3018728
@@ -79,7 +79,7 @@ try({
 #> 24 2025-10-01 3337914
 #> 25 2026-01-01 3337959
 #> 26 2026-04-01 3359489
-#> 27 2026-07-01 3373440
+#> 27 2026-07-01 3373329
 options(op)
 # }
 ```

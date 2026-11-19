@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">readecb</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.5.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,7 +33,11 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.1.5" id="readecb-015">readecb 0.1.5<a class="anchor" aria-label="anchor" href="#readecb-015"></a></h2>
+<h2 class="pkg-version" data-toc-text="development version" id="readecb-development-version">readecb (development version)<a class="anchor" aria-label="anchor" href="#readecb-development-version"></a></h2>
+<ul><li>Requests to the ECB Data Portal now time out instead of hanging. httr2 sets no transfer timeout, so a server that accepted the connection and then stalled froze the R session indefinitely: on 2026-11-17 an <code><a href="../reference/ecb_euribor.html">ecb_euribor()</a></code> request hung for over 10 minutes. Every request now gives up if the connection takes more than 20 seconds to open or the transfer stalls for 60 seconds, and reports the usual “Failed to connect to the ECB Data Portal API” error. Slow but progressing downloads still finish. Set <code>options(readecb.timeout = &lt;seconds&gt;)</code> for a hard cap on the whole request. This affected every data function and <code><a href="../reference/list_ecb_dataflows.html">list_ecb_dataflows()</a></code>.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.1.5" id="readecb-015">readecb 0.1.5<a class="anchor" aria-label="anchor" href="#readecb-015"></a></h2><p class="text-muted">CRAN release: 2026-11-01</p>
 <p>Data-correctness release. Bulgaria joined the euro on 1 January 2026, and the ECB moved several euro area series to new codes. Three functions kept returning data, so nothing failed, but the data stopped updating.</p>
 <div class="section level3">
 <h3 id="hicp-moved-to-a-new-dataflow-0-1-5">HICP moved to a new dataflow<a class="anchor" aria-label="anchor" href="#hicp-moved-to-a-new-dataflow-0-1-5"></a></h3>

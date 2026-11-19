@@ -71,10 +71,10 @@ try({
   ecb_exchange_rate(c("USD", "GBP", "JPY"), from = "2024-01")
 })
 #> ℹ Fetching ECB exchange rates
-#> ✔ Fetching ECB exchange rates [171ms]
+#> ✔ Fetching ECB exchange rates [3.8s]
 #> 
 #> ℹ Fetching ECB exchange rates
-#> ✔ Fetching ECB exchange rates [204ms]
+#> ✔ Fetching ECB exchange rates [3.7s]
 #> 
 #>           date currency       value
 #> 1   2024-01-01      GBP   0.8587309

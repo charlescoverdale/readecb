@@ -59,7 +59,7 @@ try({
   ecb_lending_rates(from = "2015-01")
 })
 #> ℹ Fetching lending rate data
-#> ✔ Fetching lending rate data [189ms]
+#> ✔ Fetching lending rate data [12.8s]
 #> 
 #>           date country value
 #> 1   2015-01-01      U2  5.24
@@ -201,7 +201,8 @@ try({
 #> 137 2026-05-01      U2  7.18
 #> 138 2026-06-01      U2  7.20
 #> 139 2026-07-01      U2  7.45
-#> 140 2026-08-01      U2  7.58
+#> 140 2026-08-01      U2  7.61
+#> 141 2026-09-01      U2  7.33
 options(op)
 # }
 ```

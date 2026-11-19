@@ -82,13 +82,13 @@ try({
   ecb_hicp(measure = "monthly_rate", from = "2025-01")
 })
 #> ℹ Fetching HICP data
-#> ✔ Fetching HICP data [161ms]
+#> ✔ Fetching HICP data [4s]
 #> 
 #> ℹ Fetching HICP data
-#> ✔ Fetching HICP data [190ms]
+#> ✔ Fetching HICP data [3.8s]
 #> 
 #> ℹ Fetching HICP data
-#> ✔ Fetching HICP data [174ms]
+#> ✔ Fetching HICP data [5.7s]
 #> 
 #>          date country value
 #> 1  2025-02-01      U2   0.4
@@ -111,6 +111,7 @@ try({
 #> 18 2026-07-01      U2   0.2
 #> 19 2026-08-01      U2   0.4
 #> 20 2026-09-01      U2   0.6
+#> 21 2026-10-01      U2   0.5
 options(op)
 # }
 ```

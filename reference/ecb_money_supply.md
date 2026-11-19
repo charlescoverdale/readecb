@@ -59,7 +59,7 @@ try({
   ecb_money_supply("M3", from = "2020-01")
 })
 #> ℹ Fetching M3 data
-#> ✔ Fetching M3 data [176ms]
+#> ✔ Fetching M3 data [3.7s]
 #> 
 #>          date    value
 #> 1  2020-01-01 13016224
