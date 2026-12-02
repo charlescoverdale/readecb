@@ -54,7 +54,7 @@ try({
   ecb_get("EXR", "M.USD.EUR.SP00.A", from = "2024-01")
 })
 #> ℹ Fetching EXR data
-#> ✔ Fetching EXR data [13ms]
+#> ✔ Fetching EXR data [6ms]
 #> 
 #>                     KEY FREQ CURRENCY CURRENCY_DENOM EXR_TYPE EXR_SUFFIX
 #> 1  EXR.M.USD.EUR.SP00.A    M      USD            EUR     SP00          A
@@ -91,6 +91,7 @@ try({
 #> 32 EXR.M.USD.EUR.SP00.A    M      USD            EUR     SP00          A
 #> 33 EXR.M.USD.EUR.SP00.A    M      USD            EUR     SP00          A
 #> 34 EXR.M.USD.EUR.SP00.A    M      USD            EUR     SP00          A
+#> 35 EXR.M.USD.EUR.SP00.A    M      USD            EUR     SP00          A
 #>    TIME_PERIOD OBS_VALUE
 #> 1   2024-01-01  1.090514
 #> 2   2024-02-01  1.079471
@@ -126,6 +127,7 @@ try({
 #> 32  2026-08-01  1.159310
 #> 33  2026-09-01  1.151323
 #> 34  2026-10-01  1.120159
+#> 35  2026-11-01  1.106352
 options(op)
 # }
 ```

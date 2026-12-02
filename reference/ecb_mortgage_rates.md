@@ -59,7 +59,7 @@ try({
   ecb_mortgage_rates(from = "2015-01")
 })
 #> ℹ Fetching mortgage rate data
-#> ✔ Fetching mortgage rate data [7.8s]
+#> ✔ Fetching mortgage rate data [1.8s]
 #> 
 #>           date country value
 #> 1   2015-01-01      U2  2.40
@@ -203,6 +203,7 @@ try({
 #> 139 2026-07-01      U2  3.54
 #> 140 2026-08-01      U2  3.60
 #> 141 2026-09-01      U2  3.62
+#> 142 2026-10-01      U2  3.71
 options(op)
 # }
 ```

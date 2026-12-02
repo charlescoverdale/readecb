@@ -18,7 +18,7 @@ API](https://data.ecb.europa.eu).
 ## What is the ECB?
 
 The European Central Bank is the central bank for the euro area. It sets
-monetary policy for the 20 countries that use the euro - most
+monetary policy for the 21 countries that use the euro - most
 importantly, the key interest rates that determine the cost of borrowing
 across the eurozone. It also publishes a vast quantity of statistical
 data covering exchange rates, inflation, money supply, lending
@@ -233,7 +233,7 @@ cache, call
 | [`yieldcurves`](https://github.com/charlescoverdale/yieldcurves) | Yield curve fitting (Nelson-Siegel, Svensson) |
 | [`mpshock`](https://github.com/charlescoverdale/mpshock) | Monetary policy shock series |
 | [`inflationkit`](https://github.com/charlescoverdale/inflationkit) | Inflation analysis (decomposition, persistence, Phillips curve) |
-| [`nowcast`](https://github.com/charlescoverdale/nowcast) | Economic nowcasting (bridge, MIDAS, DFM) |
+| [`nowcast`](https://github.com/charlescoverdale/nowcast) | Economic nowcasting (bridge equations) |
 | [`readimf`](https://github.com/charlescoverdale/readimf) | IMF data (IFS, WEO, COFER, Direction of Trade) |
 
 ------------------------------------------------------------------------
