@@ -1,7 +1,8 @@
 Package: readecb
 Title: Access 'European Central Bank' Data
 Version: 0.1.5.9000
-Authors@R: person("Charles", "Coverdale", email = "charlesfcoverdale@gmail.com", role = c("aut", "cre"))
+Authors@R: person("Charles", "Coverdale", email = "charlesfcoverdale@gmail.com", role = c("aut", "cre"),
+    comment = c(ORCID = "0009-0005-0405-6153"))
 Description: Provides clean, tidy access to statistical data published by the
     'European Central Bank' ('ECB') via the 'ECB Data Portal' API
     <https://data.ecb.europa.eu>. Covers policy interest rates, 'EURIBOR',
