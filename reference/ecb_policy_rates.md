@@ -55,7 +55,7 @@ try({
   ecb_policy_rates(from = "2022-01")
 })
 #> ℹ Fetching ECB policy rates
-#> ✔ Fetching ECB policy rates [1s]
+#> ✔ Fetching ECB policy rates [749ms]
 #> 
 #>            date                  rate value
 #> 1    2022-01-01 Deposit facility rate -0.50

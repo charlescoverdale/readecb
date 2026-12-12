@@ -62,10 +62,10 @@ try({
   ecb_yield_curve(c("2Y", "10Y"), from = "2022-01")
 })
 #> ℹ Fetching yield curve data
-#> ✔ Fetching yield curve data [887ms]
+#> ✔ Fetching yield curve data [867ms]
 #> 
 #> ℹ Fetching yield curve data
-#> ✔ Fetching yield curve data [670ms]
+#> ✔ Fetching yield curve data [708ms]
 #> 
 #>            date tenor         value
 #> 1    2022-01-03   10Y -0.1231371694

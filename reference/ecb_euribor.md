@@ -61,10 +61,10 @@ try({
   ecb_euribor(c("1M", "3M", "6M", "12M"), from = "2024-01")
 })
 #> ℹ Fetching EURIBOR data
-#> ✔ Fetching EURIBOR data [4.4s]
+#> ✔ Fetching EURIBOR data [2.2s]
 #> 
 #> ℹ Fetching EURIBOR data
-#> ✔ Fetching EURIBOR data [4.2s]
+#> ✔ Fetching EURIBOR data [2.6s]
 #> 
 #>           date tenor    value
 #> 1   2024-01-01   12M 3.609227

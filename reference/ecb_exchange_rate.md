@@ -74,7 +74,7 @@ try({
 #> ✔ Fetching ECB exchange rates [1.2s]
 #> 
 #> ℹ Fetching ECB exchange rates
-#> ✔ Fetching ECB exchange rates [2.2s]
+#> ✔ Fetching ECB exchange rates [1s]
 #> 
 #>           date currency       value
 #> 1   2024-01-01      GBP   0.8587309

@@ -50,7 +50,7 @@ try({
   ecb_estr(from = "2024-01")
 })
 #> ℹ Fetching ESTR data
-#> ✔ Fetching ESTR data [3.5s]
+#> ✔ Fetching ESTR data [1.5s]
 #> 
 #>           date value
 #> 1   2024-01-02 3.906
