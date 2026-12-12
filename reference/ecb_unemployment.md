@@ -50,7 +50,7 @@ try({
   ecb_unemployment(from = "2020-01")
 })
 #> ℹ Fetching euro area unemployment rate
-#> ✔ Fetching euro area unemployment rate [1.4s]
+#> ✔ Fetching euro area unemployment rate [1.3s]
 #> 
 #>          date value
 #> 1  2020-01-01   7.4

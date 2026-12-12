@@ -55,7 +55,7 @@ try({
   ecb_policy_rates(from = "2022-01")
 })
 #> ℹ Fetching ECB policy rates
-#> ✔ Fetching ECB policy rates [1.3s]
+#> ✔ Fetching ECB policy rates [1.2s]
 #> 
 #>            date                  rate value
 #> 1    2022-01-01 Deposit facility rate -0.50
@@ -5449,6 +5449,36 @@ try({
 #> 5389 2026-12-02 Deposit facility rate  2.50
 #> 5390 2026-12-02 Main refinancing rate  2.65
 #> 5391 2026-12-02 Marginal lending rate  2.90
+#> 5392 2026-12-03 Deposit facility rate  2.50
+#> 5393 2026-12-03 Main refinancing rate  2.65
+#> 5394 2026-12-03 Marginal lending rate  2.90
+#> 5395 2026-12-04 Deposit facility rate  2.50
+#> 5396 2026-12-04 Main refinancing rate  2.65
+#> 5397 2026-12-04 Marginal lending rate  2.90
+#> 5398 2026-12-05 Deposit facility rate  2.50
+#> 5399 2026-12-05 Main refinancing rate  2.65
+#> 5400 2026-12-05 Marginal lending rate  2.90
+#> 5401 2026-12-06 Deposit facility rate  2.50
+#> 5402 2026-12-06 Main refinancing rate  2.65
+#> 5403 2026-12-06 Marginal lending rate  2.90
+#> 5404 2026-12-07 Deposit facility rate  2.50
+#> 5405 2026-12-07 Main refinancing rate  2.65
+#> 5406 2026-12-07 Marginal lending rate  2.90
+#> 5407 2026-12-08 Deposit facility rate  2.50
+#> 5408 2026-12-08 Main refinancing rate  2.65
+#> 5409 2026-12-08 Marginal lending rate  2.90
+#> 5410 2026-12-09 Deposit facility rate  2.50
+#> 5411 2026-12-09 Main refinancing rate  2.65
+#> 5412 2026-12-09 Marginal lending rate  2.90
+#> 5413 2026-12-10 Deposit facility rate  2.50
+#> 5414 2026-12-10 Main refinancing rate  2.65
+#> 5415 2026-12-10 Marginal lending rate  2.90
+#> 5416 2026-12-11 Deposit facility rate  2.50
+#> 5417 2026-12-11 Main refinancing rate  2.65
+#> 5418 2026-12-11 Marginal lending rate  2.90
+#> 5419 2026-12-12 Deposit facility rate  2.50
+#> 5420 2026-12-12 Main refinancing rate  2.65
+#> 5421 2026-12-12 Marginal lending rate  2.90
 options(op)
 # }
 ```
