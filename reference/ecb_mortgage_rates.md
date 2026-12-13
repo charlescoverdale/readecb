@@ -59,7 +59,7 @@ try({
   ecb_mortgage_rates(from = "2015-01")
 })
 #> ℹ Fetching mortgage rate data
-#> ✔ Fetching mortgage rate data [1.2s]
+#> ✔ Fetching mortgage rate data [13.7s]
 #> 
 #>           date country value
 #> 1   2015-01-01      U2  2.40
