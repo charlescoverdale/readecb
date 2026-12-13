@@ -2,7 +2,7 @@
 
 > Provides clean, tidy access to statistical data published by the 'European Central Bank' ('ECB') via the 'ECB Data Portal' API.
 
-- Version: 0.1.5
+- Version: 0.1.5.9000
 - Install: `install.packages("readecb")`
 - CRAN: https://CRAN.R-project.org/package=readecb
 - GitHub: https://github.com/charlescoverdale/readecb
@@ -59,7 +59,10 @@ ecb_estr(from = NULL, to = NULL, cache = TRUE)
 
 **Returns**
 
-A data frame with columns: dateDate. valueNumeric. Rate in percent.
+A data frame with columns:
+
+- `date`: Date.
+- `value`: Numeric. Rate in percent.
 
 **Example**
 
@@ -94,7 +97,11 @@ ecb_euribor(tenor = "3M", from = NULL, to = NULL, cache = TRUE)
 
 **Returns**
 
-A data frame with columns: dateDate. tenorCharacter. EURIBOR maturity. valueNumeric. Rate in percent per annum.
+A data frame with columns:
+
+- `date`: Date.
+- `tenor`: Character. EURIBOR maturity.
+- `value`: Numeric. Rate in percent per annum.
 
 **Example**
 
@@ -137,7 +144,11 @@ ecb_exchange_rate(
 
 **Returns**
 
-A data frame with columns: dateDate. currencyCharacter. ISO currency code. valueNumeric. Units of foreign currency per euro.
+A data frame with columns:
+
+- `date`: Date.
+- `currency`: Character. ISO currency code.
+- `value`: Numeric. Units of foreign currency per euro.
 
 **Example**
 
@@ -172,7 +183,10 @@ ecb_gdp(from = NULL, to = NULL, cache = TRUE)
 
 **Returns**
 
-A data frame with columns: dateDate. First day of the quarter. valueNumeric. GDP in millions of euros (chain-linked volumes).
+A data frame with columns:
+
+- `date`: Date. First day of the quarter.
+- `value`: Numeric. GDP in millions of euros (chain-linked volumes).
 
 **Example**
 
@@ -243,7 +257,10 @@ ecb_government_debt(from = NULL, to = NULL, cache = TRUE)
 
 **Returns**
 
-A data frame with columns: dateDate. 1 January of each year. valueNumeric. Government debt as a percentage of GDP.
+A data frame with columns:
+
+- `date`: Date. 1 January of each year.
+- `value`: Numeric. Government debt as a percentage of GDP.
 
 **Example**
 
@@ -278,14 +295,21 @@ ecb_hicp(
 **Arguments**
 
 - `country`: Character vector of country codes. Use `"U2"` for the euro area aggregate, or ISO 2-letter codes such as `"DE"` (Germany), `"FR"` (France), `"IT"` (Italy), `"ES"` (Spain).
-- `measure`: One of: `"annual_rate"` (default) -- year-on-year percentage change `"index"` -- index level (2025 = 100) `"monthly_rate"` -- month-on-month percentage change. The ECB does not publish this series, so it is computed from the index; the first month of the requested range is therefore dropped.
+- `measure`: One of:
+  - `"annual_rate"` (default) -- year-on-year percentage change
+  - `"index"` -- index level (2025 = 100)
+  - `"monthly_rate"` -- month-on-month percentage change. The ECB does not publish this series, so it is computed from the index; the first month of the requested range is therefore dropped.
 - `from`: Optional start date.
 - `to`: Optional end date.
 - `cache`: Logical. Use cached data if available (default `TRUE`).
 
 **Returns**
 
-A data frame with columns: dateDate. countryCharacter. Country or area code. valueNumeric. Inflation rate or index level.
+A data frame with columns:
+
+- `date`: Date.
+- `country`: Character. Country or area code.
+- `value`: Numeric. Inflation rate or index level.
 
 **Example**
 
@@ -322,7 +346,11 @@ ecb_lending_rates(country = "U2", from = NULL, to = NULL, cache = TRUE)
 
 **Returns**
 
-A data frame with columns: dateDate. countryCharacter. Country or area code. valueNumeric. Interest rate in percent per annum.
+A data frame with columns:
+
+- `date`: Date.
+- `country`: Character. Country or area code.
+- `value`: Numeric. Interest rate in percent per annum.
 
 **Example**
 
@@ -362,7 +390,10 @@ ecb_money_supply(
 
 **Returns**
 
-A data frame with columns: dateDate. valueNumeric. Outstanding amount in millions of euros.
+A data frame with columns:
+
+- `date`: Date.
+- `value`: Numeric. Outstanding amount in millions of euros.
 
 **Example**
 
@@ -397,7 +428,11 @@ ecb_mortgage_rates(country = "U2", from = NULL, to = NULL, cache = TRUE)
 
 **Returns**
 
-A data frame with columns: dateDate. countryCharacter. Country or area code. valueNumeric. Interest rate in percent per annum.
+A data frame with columns:
+
+- `date`: Date.
+- `country`: Character. Country or area code.
+- `value`: Numeric. Interest rate in percent per annum.
 
 **Example**
 
@@ -431,7 +466,11 @@ ecb_policy_rates(from = NULL, to = NULL, cache = TRUE)
 
 **Returns**
 
-A data frame with columns: dateDate. rateCharacter. One of `"Main refinancing rate"`, `"Deposit facility rate"`, or `"Marginal lending rate"`. valueNumeric. Rate in percent per annum.
+A data frame with columns:
+
+- `date`: Date.
+- `rate`: Character. One of `"Main refinancing rate"`, `"Deposit facility rate"`, or `"Marginal lending rate"`.
+- `value`: Numeric. Rate in percent per annum.
 
 **Example**
 
@@ -465,7 +504,10 @@ ecb_unemployment(from = NULL, to = NULL, cache = TRUE)
 
 **Returns**
 
-A data frame with columns: dateDate. valueNumeric. Unemployment rate as a percentage.
+A data frame with columns:
+
+- `date`: Date.
+- `value`: Numeric. Unemployment rate as a percentage.
 
 **Example**
 
@@ -500,7 +542,11 @@ ecb_yield_curve(tenor = "10Y", from = NULL, to = NULL, cache = TRUE)
 
 **Returns**
 
-A data frame with columns: dateDate. tenorCharacter. Bond maturity. valueNumeric. Yield in percent per annum.
+A data frame with columns:
+
+- `date`: Date.
+- `tenor`: Character. Bond maturity.
+- `value`: Numeric. Yield in percent per annum.
 
 **Example**
 
@@ -533,7 +579,10 @@ list_ecb_dataflows(cache = TRUE)
 
 **Returns**
 
-A data frame with columns: dataflow_idCharacter. The dataflow identifier. nameCharacter. Human-readable name.
+A data frame with columns:
+
+- `dataflow_id`: Character. The dataflow identifier.
+- `name`: Character. Human-readable name.
 
 **Example**
 
@@ -561,7 +610,10 @@ list_exchange_rates()
 
 **Returns**
 
-A data frame with columns: codeCharacter. ISO 4217 currency code. currencyCharacter. Currency name.
+A data frame with columns:
+
+- `code`: Character. ISO 4217 currency code.
+- `currency`: Character. Currency name.
 
 **Example**
 
