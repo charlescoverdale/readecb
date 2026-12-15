@@ -55,7 +55,7 @@ try({
   ecb_policy_rates(from = "2022-01")
 })
 #> ℹ Fetching ECB policy rates
-#> ✔ Fetching ECB policy rates [6.8s]
+#> ✔ Fetching ECB policy rates [2.6s]
 #> 
 #>            date                  rate value
 #> 1    2022-01-01 Deposit facility rate -0.50
@@ -5482,6 +5482,12 @@ try({
 #> 5422 2026-12-13 Deposit facility rate  2.50
 #> 5423 2026-12-13 Main refinancing rate  2.65
 #> 5424 2026-12-13 Marginal lending rate  2.90
+#> 5425 2026-12-14 Deposit facility rate  2.50
+#> 5426 2026-12-14 Main refinancing rate  2.65
+#> 5427 2026-12-14 Marginal lending rate  2.90
+#> 5428 2026-12-15 Deposit facility rate  2.50
+#> 5429 2026-12-15 Main refinancing rate  2.65
+#> 5430 2026-12-15 Marginal lending rate  2.90
 options(op)
 # }
 ```

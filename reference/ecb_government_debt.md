@@ -51,7 +51,7 @@ try({
   ecb_government_debt(from = "2000")
 })
 #> ℹ Fetching government debt-to-GDP ratio
-#> ✔ Fetching government debt-to-GDP ratio [13.9s]
+#> ✔ Fetching government debt-to-GDP ratio [2.1s]
 #> 
 #>          date   value
 #> 1  2000-01-01 69.1991
