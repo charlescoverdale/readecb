@@ -1,4 +1,6 @@
 test_that("clear_cache runs without error", {
+  op <- options(readecb.cache_dir = tempfile("ecb_cache_"))
+  on.exit(options(op), add = TRUE)
   expect_no_error(clear_cache())
 })
 

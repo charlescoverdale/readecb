@@ -13,9 +13,13 @@ Invisible \code{NULL}.
 Deletes all locally cached ECB data files. The next call to any data
 function will re-download from the ECB Data Portal.
 }
+\details{
+In a folder set with \code{options(readecb.cache_dir = )}, only files that
+readecb downloaded are deleted. Anything else there is left alone.
+}
 \examples{
 \donttest{
-op <- options(readecb.cache_dir = tempdir())
+op <- options(readecb.cache_dir = file.path(tempdir(), "readecb"))
 clear_cache()
 options(op)
 }

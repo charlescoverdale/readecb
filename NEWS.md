@@ -1,5 +1,13 @@
 # readecb (development version)
 
+## Bug fixes
+
+* `clear_cache()` deletes only files that readecb downloaded. If you had
+  pointed `options(readecb.cache_dir = )` at a folder that held your own
+  work, it deleted everything in it, including subfolders. The default cache
+  folder was never affected. The package's tests no longer clear your own
+  cache.
+
 * Requests to the ECB Data Portal now time out instead of hanging. httr2
   sets no transfer timeout, so a server that accepted the connection and
   then stalled froze the R session indefinitely: on 2026-11-17 an
