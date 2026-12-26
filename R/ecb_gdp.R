@@ -1,16 +1,19 @@
 #' Euro area GDP
 #'
 #' Returns quarterly real GDP for the euro area from the ECB's national
-#' accounts dataset (MNA).
+#' accounts dataset (MNA). The figures are adjusted for seasons and working
+#' days, and cover the 21 countries that use the euro now over the whole period.
 #'
-#' @param from Optional start date.
-#' @param to Optional end date.
+#' @param from,to Optional first and last period: a year (`"2024"`), quarter
+#'   (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`.
+#'   Both ends are included.
 #' @param cache Logical. Use cached data if available (default `TRUE`).
 #'
 #' @return A data frame with columns:
 #' \describe{
 #'   \item{date}{Date. First day of the quarter.}
-#'   \item{value}{Numeric. GDP in millions of euros (chain-linked volumes).}
+#'   \item{value}{Numeric. GDP in the quarter in millions of euros
+#'     (chain-linked volumes). It is not at an annual rate.}
 #' }
 #'
 #' @family macro
@@ -30,13 +33,5 @@ ecb_gdp <- function(from = NULL, to = NULL, cache = TRUE) {
     from = from, to = to, cache = cache
   )
   cli::cli_progress_done()
-
-  out <- data.frame(
-    date  = parse_ecb_date(df$TIME_PERIOD),
-    value = as.numeric(df$OBS_VALUE),
-    stringsAsFactors = FALSE
-  )
-  out <- out[order(out$date), ]
-  rownames(out) <- NULL
-  out
+  ecb_tidy(df)
 }

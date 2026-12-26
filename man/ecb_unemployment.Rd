@@ -7,22 +7,24 @@
 ecb_unemployment(from = NULL, to = NULL, cache = TRUE)
 }
 \arguments{
-\item{from}{Optional start date.}
-
-\item{to}{Optional end date.}
+\item{from, to}{Optional first and last period: a year (\code{"2024"}), quarter
+(\code{"2024-Q1"}), month (\code{"2024-03"}) or day (\code{"2024-03-15"}), or a \code{Date}.
+Both ends are included.}
 
 \item{cache}{Logical. Use cached data if available (default \code{TRUE}).}
 }
 \value{
 A data frame with columns:
 \describe{
-\item{date}{Date.}
+\item{date}{Date. First day of the month.}
 \item{value}{Numeric. Unemployment rate as a percentage.}
 }
 }
 \description{
 Returns the monthly harmonised unemployment rate for the euro area from the
-ECB's labour force statistics dataset (LFSI).
+ECB's labour force statistics dataset (LFSI). It is the share of the labour
+force aged 15 to 74, seasonally adjusted, for the 21 countries that use the
+euro now over the whole period.
 }
 \examples{
 \donttest{

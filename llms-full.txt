@@ -32,7 +32,7 @@ Invisible `NULL`.
 **Example**
 
 ```r
-op <- options(readecb.cache_dir = tempdir())
+op <- options(readecb.cache_dir = file.path(tempdir(), "readecb"))
 clear_cache()
 options(op)
 ```
@@ -43,7 +43,7 @@ options(op)
 
 **Euro short-term rate (ESTR)**
 
-Returns the euro short-term rate, the ECB's benchmark overnight interest rate that replaced EONIA.
+Returns the euro short-term rate (ESTR), the ECB's benchmark overnight interest rate, for each trading day since 1 October 2019. It replaced EONIA.
 
 **Usage**
 
@@ -53,8 +53,7 @@ ecb_estr(from = NULL, to = NULL, cache = TRUE)
 
 **Arguments**
 
-- `from`: Optional start date.
-- `to`: Optional end date.
+- `from, to`: Optional first and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included.
 - `cache`: Logical. Use cached data if available (default `TRUE`).
 
 **Returns**
@@ -62,7 +61,7 @@ ecb_estr(from = NULL, to = NULL, cache = TRUE)
 A data frame with columns:
 
 - `date`: Date.
-- `value`: Numeric. Rate in percent.
+- `value`: Numeric. Rate in percent per annum.
 
 **Example**
 
@@ -80,7 +79,7 @@ options(op)
 
 **EURIBOR interbank lending rates**
 
-Returns EURIBOR (Euro Interbank Offered Rate) at one or more tenors. EURIBOR is the benchmark rate at which euro area banks lend to each other, widely used as a reference rate for mortgages, loans, and derivatives.
+Returns the monthly average of EURIBOR (Euro Interbank Offered Rate) at one or more tenors. EURIBOR is the benchmark rate at which euro area banks lend to each other, and a reference rate for mortgages, loans and derivatives.
 
 **Usage**
 
@@ -91,15 +90,14 @@ ecb_euribor(tenor = "3M", from = NULL, to = NULL, cache = TRUE)
 **Arguments**
 
 - `tenor`: One or more of `"1M"` (1 month), `"3M"` (default), `"6M"`, or `"12M"`.
-- `from`: Optional start date.
-- `to`: Optional end date.
+- `from, to`: Optional first and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included.
 - `cache`: Logical. Use cached data if available (default `TRUE`).
 
 **Returns**
 
 A data frame with columns:
 
-- `date`: Date.
+- `date`: Date. First day of the month.
 - `tenor`: Character. EURIBOR maturity.
 - `value`: Numeric. Rate in percent per annum.
 
@@ -120,7 +118,7 @@ options(op)
 
 **Euro exchange rates**
 
-Returns ECB reference exchange rates for one or more currencies against the euro.
+Returns the ECB's exchange rates for one or more currencies against the euro: the average of the month, or the rate at 14:15 Central European Time on each trading day.
 
 **Usage**
 
@@ -138,8 +136,7 @@ ecb_exchange_rate(
 
 - `currency`: Character vector of ISO 4217 currency codes (e.g. `"USD"`, `"GBP"`). Use `list_exchange_rates()` to see available currencies.
 - `frequency`: One of `"monthly"` (default) or `"daily"`.
-- `from`: Optional start date.
-- `to`: Optional end date.
+- `from, to`: Optional first and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included.
 - `cache`: Logical. Use cached data if available (default `TRUE`).
 
 **Returns**
@@ -167,7 +164,7 @@ options(op)
 
 **Euro area GDP**
 
-Returns quarterly real GDP for the euro area from the ECB's national accounts dataset (MNA).
+Returns quarterly real GDP for the euro area from the ECB's national accounts dataset (MNA). The figures are adjusted for seasons and working days, and cover the 21 countries that use the euro now over the whole period.
 
 **Usage**
 
@@ -177,8 +174,7 @@ ecb_gdp(from = NULL, to = NULL, cache = TRUE)
 
 **Arguments**
 
-- `from`: Optional start date.
-- `to`: Optional end date.
+- `from, to`: Optional first and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included.
 - `cache`: Logical. Use cached data if available (default `TRUE`).
 
 **Returns**
@@ -186,7 +182,7 @@ ecb_gdp(from = NULL, to = NULL, cache = TRUE)
 A data frame with columns:
 
 - `date`: Date. First day of the quarter.
-- `value`: Numeric. GDP in millions of euros (chain-linked volumes).
+- `value`: Numeric. GDP in the quarter in millions of euros (chain-linked volumes). It is not at an annual rate.
 
 **Example**
 
@@ -204,7 +200,7 @@ options(op)
 
 **Fetch any ECB dataflow**
 
-A generic fetcher for direct access to any of the ECB's dataflows. Use `list_ecb_dataflows()` to discover available dataflows.
+Fetches any of the ECB's data by dataflow and key. `list_ecb_dataflows()` lists the dataflows. The key has one code for each dimension, separated by dots. Leave a dimension empty for all its values, and join several with `+`. The key of every series is on its page at https://data.ecb.europa.eu.
 
 **Usage**
 
@@ -216,13 +212,12 @@ ecb_get(dataflow, key, from = NULL, to = NULL, cache = TRUE)
 
 - `dataflow`: Character. The dataflow identifier (e.g. `"EXR"`, `"FM"`).
 - `key`: Character. The SDMX dimension key (e.g. `"M.USD.EUR.SP00.A"`).
-- `from`: Optional start date.
-- `to`: Optional end date.
+- `from, to`: Optional first and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included.
 - `cache`: Logical. Use cached data if available (default `TRUE`).
 
 **Returns**
 
-A data frame. Columns vary by dataflow but always include `TIME_PERIOD` and `OBS_VALUE`.
+A data frame with one row per observation. `TIME_PERIOD` is the first day of each period, as a `Date`, and `OBS_VALUE` is numeric. The other columns are the dimensions of the dataflow, as text.
 
 **Example**
 
@@ -241,7 +236,7 @@ options(op)
 
 **Euro area government debt-to-GDP ratio**
 
-Returns the annual general government consolidated gross debt as a percentage of GDP for the euro area, from the ECB's government finance statistics dataset (GFS).
+Returns the annual general government consolidated gross debt as a percentage of GDP at the end of each year, from the ECB's government finance statistics dataset (GFS). It covers the 21 countries that use the euro now over the whole period.
 
 **Usage**
 
@@ -251,8 +246,7 @@ ecb_government_debt(from = NULL, to = NULL, cache = TRUE)
 
 **Arguments**
 
-- `from`: Optional start date (year, e.g. `"2000"`).
-- `to`: Optional end date.
+- `from, to`: Optional first and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included.
 - `cache`: Logical. Use cached data if available (default `TRUE`).
 
 **Returns**
@@ -299,15 +293,14 @@ ecb_hicp(
   - `"annual_rate"` (default) -- year-on-year percentage change
   - `"index"` -- index level (2025 = 100)
   - `"monthly_rate"` -- month-on-month percentage change. The ECB does not publish this series, so it is computed from the index; the first month of the requested range is therefore dropped.
-- `from`: Optional start date.
-- `to`: Optional end date.
+- `from, to`: Optional first and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included.
 - `cache`: Logical. Use cached data if available (default `TRUE`).
 
 **Returns**
 
 A data frame with columns:
 
-- `date`: Date.
+- `date`: Date. First day of the month.
 - `country`: Character. Country or area code.
 - `value`: Numeric. Inflation rate or index level.
 
@@ -329,7 +322,7 @@ options(op)
 
 **Lending interest rates to non-financial corporations**
 
-Returns the composite cost-of-borrowing indicator for loans to non-financial corporations in the euro area or a specific country.
+Returns the ECB's composite cost-of-borrowing indicator for loans to non-financial corporations: what companies pay on new loans of every length, weighted by a moving average of the amounts lent.
 
 **Usage**
 
@@ -339,16 +332,15 @@ ecb_lending_rates(country = "U2", from = NULL, to = NULL, cache = TRUE)
 
 **Arguments**
 
-- `country`: Character. Country code: `"U2"` for the euro area aggregate (default), or an ISO 2-letter code such as `"DE"`, `"FR"`, `"IT"`, `"ES"`.
-- `from`: Optional start date.
-- `to`: Optional end date.
+- `country`: Character vector of country codes: `"U2"` for the euro area (default), or two-letter codes such as `"DE"`, `"FR"`, `"IT"`, `"ES"`.
+- `from, to`: Optional first and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included.
 - `cache`: Logical. Use cached data if available (default `TRUE`).
 
 **Returns**
 
 A data frame with columns:
 
-- `date`: Date.
+- `date`: Date. First day of the month.
 - `country`: Character. Country or area code.
 - `value`: Numeric. Interest rate in percent per annum.
 
@@ -368,7 +360,7 @@ options(op)
 
 **Euro area monetary aggregates**
 
-Returns outstanding amounts for M1, M2, or M3 monetary aggregates in the euro area.
+Returns the amounts of M1, M2 or M3 outstanding in the euro area at the end of each month. They are not seasonally adjusted. For the adjusted series the ECB quotes in its press releases, use `ecb_get("BSI", "M.U2.Y.V.M30.X.1.U2.2300.Z01.E")`.
 
 **Usage**
 
@@ -384,15 +376,14 @@ ecb_money_supply(
 **Arguments**
 
 - `aggregate`: One of `"M3"` (default), `"M2"`, or `"M1"`.
-- `from`: Optional start date.
-- `to`: Optional end date.
+- `from, to`: Optional first and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included.
 - `cache`: Logical. Use cached data if available (default `TRUE`).
 
 **Returns**
 
 A data frame with columns:
 
-- `date`: Date.
+- `date`: Date. First day of the month.
 - `value`: Numeric. Outstanding amount in millions of euros.
 
 **Example**
@@ -411,7 +402,7 @@ options(op)
 
 **Mortgage interest rates**
 
-Returns the composite cost-of-borrowing indicator for house purchase loans in the euro area or a specific country.
+Returns the ECB's composite cost-of-borrowing indicator for house purchase: what households pay on new mortgages of every length of fix, weighted by a moving average of the amounts lent.
 
 **Usage**
 
@@ -421,16 +412,15 @@ ecb_mortgage_rates(country = "U2", from = NULL, to = NULL, cache = TRUE)
 
 **Arguments**
 
-- `country`: Character. Country code: `"U2"` for the euro area aggregate (default), or an ISO 2-letter code such as `"DE"`, `"FR"`, `"IT"`, `"ES"`.
-- `from`: Optional start date.
-- `to`: Optional end date.
+- `country`: Character vector of country codes: `"U2"` for the euro area (default), or two-letter codes such as `"DE"`, `"FR"`, `"IT"`, `"ES"`.
+- `from, to`: Optional first and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included.
 - `cache`: Logical. Use cached data if available (default `TRUE`).
 
 **Returns**
 
 A data frame with columns:
 
-- `date`: Date.
+- `date`: Date. First day of the month.
 - `country`: Character. Country or area code.
 - `value`: Numeric. Interest rate in percent per annum.
 
@@ -450,7 +440,7 @@ options(op)
 
 **ECB policy interest rates**
 
-Returns the three main ECB policy rates: the main refinancing operations rate, the deposit facility rate, and the marginal lending facility rate.
+Returns the three main ECB policy rates: the main refinancing operations rate, the deposit facility rate, and the marginal lending facility rate, for every calendar day since 1 January 1999. From 28 June 2000 to 14 October 2008 the main refinancing rate is the minimum bid rate of the ECB's auctions.
 
 **Usage**
 
@@ -460,8 +450,7 @@ ecb_policy_rates(from = NULL, to = NULL, cache = TRUE)
 
 **Arguments**
 
-- `from`: Optional start date (e.g. `"2020"` or `"2020-01"`).
-- `to`: Optional end date.
+- `from, to`: Optional first and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included.
 - `cache`: Logical. Use cached data if available (default `TRUE`).
 
 **Returns**
@@ -488,7 +477,7 @@ options(op)
 
 **Euro area unemployment rate**
 
-Returns the monthly harmonised unemployment rate for the euro area from the ECB's labour force statistics dataset (LFSI).
+Returns the monthly harmonised unemployment rate for the euro area from the ECB's labour force statistics dataset (LFSI). It is the share of the labour force aged 15 to 74, seasonally adjusted, for the 21 countries that use the euro now over the whole period.
 
 **Usage**
 
@@ -498,15 +487,14 @@ ecb_unemployment(from = NULL, to = NULL, cache = TRUE)
 
 **Arguments**
 
-- `from`: Optional start date.
-- `to`: Optional end date.
+- `from, to`: Optional first and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included.
 - `cache`: Logical. Use cached data if available (default `TRUE`).
 
 **Returns**
 
 A data frame with columns:
 
-- `date`: Date.
+- `date`: Date. First day of the month.
 - `value`: Numeric. Unemployment rate as a percentage.
 
 **Example**
@@ -525,7 +513,7 @@ options(op)
 
 **Euro area government bond yield curve**
 
-Returns AAA-rated euro area government bond yields for one or more tenors.
+Returns the ECB's fitted yield curve for euro area government bonds rated AAA, at one or more tenors, for each trading day since 6 September 2004. The yields are zero-coupon spot rates, continuously compounded, from a Svensson model, so they differ from the yields to maturity quoted in the press.
 
 **Usage**
 
@@ -535,9 +523,8 @@ ecb_yield_curve(tenor = "10Y", from = NULL, to = NULL, cache = TRUE)
 
 **Arguments**
 
-- `tenor`: Character vector of tenors. Common values: `"3M"`, `"6M"`, `"1Y"`, `"2Y"`, `"3Y"`, `"5Y"`, `"7Y"`, `"10Y"`, `"15Y"`, `"20Y"`, `"30Y"`. Default is `"10Y"`.
-- `from`: Optional start date.
-- `to`: Optional end date.
+- `tenor`: Character vector of tenors from `"3M"` to `"30Y"`, in years and months: `"6M"`, `"2Y"`, `"10Y"` (the default), `"1Y6M"`.
+- `from, to`: Optional first and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included.
 - `cache`: Logical. Use cached data if available (default `TRUE`).
 
 **Returns**
@@ -545,8 +532,8 @@ ecb_yield_curve(tenor = "10Y", from = NULL, to = NULL, cache = TRUE)
 A data frame with columns:
 
 - `date`: Date.
-- `tenor`: Character. Bond maturity.
-- `value`: Numeric. Yield in percent per annum.
+- `tenor`: Character. Residual maturity.
+- `value`: Numeric. Spot rate in percent per annum.
 
 **Example**
 
@@ -600,7 +587,7 @@ options(op)
 
 **List available exchange rate currencies**
 
-Returns a data frame of ISO 4217 currency codes for which the ECB publishes reference exchange rates. No network call is made.
+Returns the currencies for which the ECB publishes an exchange rate against the euro, including those that have ended or are no longer quoted. No network call is made.
 
 **Usage**
 
@@ -614,11 +601,15 @@ A data frame with columns:
 
 - `code`: Character. ISO 4217 currency code.
 - `currency`: Character. Currency name.
+- `last`: Date. The last month with a rate, or `NA` if the ECB still publishes it.
 
 **Example**
 
 ```r
 list_exchange_rates()
+
+# Currencies with no current rate
+subset(list_exchange_rates(), !is.na(last))
 ```
 
 ---

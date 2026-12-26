@@ -2,7 +2,7 @@ test_that("list_exchange_rates returns expected structure", {
   df <- list_exchange_rates()
 
   expect_s3_class(df, "data.frame")
-  expect_named(df, c("code", "currency"))
+  expect_named(df, c("code", "currency", "last"))
   expect_true(nrow(df) > 20)
   expect_true("USD" %in% df$code)
   expect_true("GBP" %in% df$code)

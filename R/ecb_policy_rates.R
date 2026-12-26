@@ -1,10 +1,13 @@
 #' ECB policy interest rates
 #'
 #' Returns the three main ECB policy rates: the main refinancing operations
-#' rate, the deposit facility rate, and the marginal lending facility rate.
+#' rate, the deposit facility rate, and the marginal lending facility rate, for
+#' every calendar day since 1 January 1999. From 28 June 2000 to 14 October 2008
+#' the main refinancing rate is the minimum bid rate of the ECB's auctions.
 #'
-#' @param from Optional start date (e.g. `"2020"` or `"2020-01"`).
-#' @param to Optional end date.
+#' @param from,to Optional first and last period: a year (`"2024"`), quarter
+#'   (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`.
+#'   Both ends are included.
 #' @param cache Logical. Use cached data if available (default `TRUE`).
 #'
 #' @return A data frame with columns:
@@ -42,7 +45,7 @@ ecb_policy_rates <- function(from = NULL, to = NULL, cache = TRUE) {
   out <- data.frame(
     date  = parse_ecb_date(df$TIME_PERIOD),
     rate  = unname(rate_labels[df$PROVIDER_FM_ID]),
-    value = as.numeric(df$OBS_VALUE),
+    value = df$OBS_VALUE,
     stringsAsFactors = FALSE
   )
   out <- out[order(out$date, out$rate), ]

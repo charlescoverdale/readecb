@@ -61,60 +61,28 @@ ecb_request <- function(url) {
   req
 }
 
-#' Fetch data from the ECB Data Portal API
+#' Send a request to the ECB and return the text of the reply
 #'
-#' @param dataflow Character. The dataflow identifier (e.g. "EXR", "FM").
-#' @param key Character. The SDMX series key.
-#' @param from Optional start date (character, "YYYY" or "YYYY-MM" or
-#'   "YYYY-MM-DD").
-#' @param to Optional end date (same format as `from`).
-#' @param cache Logical. If `TRUE` (the default), cache the downloaded file
-#'   locally and reuse it until it is older than `ecb_cache_ttl()` hours.
-#' @return A data frame with columns from the CSV response.
+#' The one path for every download in the package. The ECB sends a 404 for an
+#' unknown dataflow or key, and `no_data` is called then.
 #' @noRd
-ecb_fetch <- function(dataflow, key, from = NULL, to = NULL, cache = TRUE) {
-  url <- paste0(ecb_base_url, dataflow, "/", key)
-
-  cache_dir <- ecb_cache_dir()
-  cache_key <- paste0(
-    dataflow, "_", gsub("[^A-Za-z0-9]", "_", key),
-    if (!is.null(from)) paste0("_from_", from),
-    if (!is.null(to))   paste0("_to_", to)
-  )
-  cache_file <- file.path(cache_dir, paste0(cache_key, ".csv"))
-
-  if (cache && ecb_cache_fresh(cache_file)) {
-    csv_text <- readLines(cache_file, warn = FALSE)
-    csv_text <- paste(csv_text, collapse = "\n")
-    df <- utils::read.csv(text = csv_text, stringsAsFactors = FALSE)
-    return(df)
-  }
-
-  query_string <- paste0(
-    "format=csvdata&detail=dataonly",
-    if (!is.null(from)) paste0("&startPeriod=", from),
-    if (!is.null(to))   paste0("&endPeriod=", to)
-  )
-  full_url <- paste0(url, "?", query_string)
-
-  req <- ecb_request(full_url)
-  req <- httr2::req_throttle(req, rate = 5 / 10)
+ecb_perform <- function(url, what, no_data = NULL, accept = NULL) {
+  req <- ecb_request(url)
+  if (!is.null(accept)) req <- httr2::req_headers(req, Accept = accept)
+  # Five requests in ten seconds. `rate =` alone would let the first 30 go at
+  # once, and the ECB then refuses the connection for some minutes.
+  req <- httr2::req_throttle(req, capacity = 5, fill_time_s = 10)
   req <- httr2::req_retry(
-    req, max_tries = 4L, backoff = ~ 8,
-    # Cap the total retry wait. Four tries at a flat 8s, on top of the
-    # throttle above, cost a throttled host over 30 seconds per call before
-    # failing. Bounding it keeps a refused host cheap rather than slow.
-    max_seconds = 20,
+    req, max_tries = 4L, backoff = ~ 8, max_seconds = 20,
+    # The ECB answers 400 with a web page when it limits a connection. A bad
+    # key is a 404, so a 400 of that kind is worth another try.
     is_transient = function(resp) {
       status <- httr2::resp_status(resp)
-      ct <- httr2::resp_content_type(resp)
-      # ECB returns 400 with text/html when rate-limited.
-      rate_limited <- status == 400L && grepl("text/html", ct, fixed = TRUE)
-      # Supplying is_transient replaces httr2's default, which would otherwise
-      # have retried 429 and 5xx. Gateway timeouts and 503s from the portal are
-      # transient and worth a retry; without this they failed on first sight.
-      server_side <- status == 429L || status >= 500L
-      rate_limited || server_side
+      busy <- status == 429L || status >= 500L || (status == 400L && is_web_page(resp))
+      # httr2 sleeps for as long as the server asks, whatever `max_seconds`
+      # says. Report a long wait and let the user choose.
+      wait <- httr2::resp_retry_after(resp)
+      busy && (is.na(wait) || wait <= 20)
     }
   )
   req <- httr2::req_error(req, is_error = function(resp) FALSE)
@@ -124,106 +92,219 @@ ecb_fetch <- function(dataflow, key, from = NULL, to = NULL, cache = TRUE) {
     error = function(e) {
       cli::cli_abort(c(
         "Failed to connect to the ECB Data Portal API.",
-        "i" = "Check your internet connection or try again later.",
-        "i" = "Original error: {conditionMessage(e)}"
-      ))
+        "i" = "The ECB's service may be busy, or your connection may be down. Try again later.",
+        "x" = "{conditionMessage(e)}"
+      ), class = "readecb_offline_error", call = NULL)
     }
   )
+
   status <- httr2::resp_status(resp)
-
-  if (status == 404L) {
-    cli::cli_abort("No data found. Check the dataflow and key are valid.")
+  if (status == 404L && !is.null(no_data)) no_data()
+  if (is_web_page(resp) && status == 400L) {
+    cli::cli_abort(c(
+      "The ECB Data Portal is rate-limiting this connection.",
+      "i" = "The query is almost certainly fine: an unknown dataflow or key returns a 404, not this.",
+      "i" = "Wait a little before trying again, or space out repeated calls.",
+      "i" = "{what}"
+    ), class = "readecb_http_error", call = NULL)
   }
-
-  # An HTML body is never how the ECB reports a bad query: an unknown dataflow
-  # or series key returns 404 with application/problem+json, handled above.
-  # HTML means the request never reached the data service, which in practice
-  # is the portal's rate limiter, a gateway timeout, or maintenance. Reporting
-  # that as "invalid query" sent users to check a key that was correct.
-  ct <- httr2::resp_content_type(resp)
-  if (grepl("text/html", ct, fixed = TRUE)) {
-    if (status == 400L) {
-      cli::cli_abort(c(
-        "The ECB Data Portal is rate-limiting this connection.",
-        "i" = "The dataflow and key are almost certainly fine: an unknown one
-               returns a 404, not this.",
-        "i" = "Retries were already attempted. Wait a little before trying
-               again, or space out repeated calls.",
-        "i" = "Dataflow {.val {dataflow}}, key {.val {key}}."
-      ))
-    }
+  if (is_web_page(resp)) {
     cli::cli_abort(c(
       "The ECB Data Portal returned a web page rather than data (HTTP {status}).",
-      "i" = "This usually means the service is temporarily unavailable or under
-             maintenance, rather than that the query is wrong.",
-      "i" = "Dataflow {.val {dataflow}}, key {.val {key}}."
-    ))
+      "i" = "The service is probably unavailable or under maintenance. Try again later.",
+      "i" = "{what}"
+    ), class = "readecb_http_error", call = NULL)
   }
-
+  text <- if (httr2::resp_has_body(resp)) httr2::resp_body_string(resp) else ""
   if (status >= 400L) {
-    cli::cli_abort("ECB API returned HTTP {status}.")
+    # The ECB says what is wrong with a query, such as a key with too few parts.
+    reason <- regmatches(text, regexec("\"detail\"\\s*:\\s*\"([^\"]*)\"", text))[[1L]][2L]
+    cli::cli_abort(c("The ECB Data Portal refused the request (HTTP {status}).",
+                     if (!is.na(reason)) c("x" = "The ECB says: {reason}"), "i" = "{what}"),
+                   class = "readecb_http_error", call = NULL)
+  }
+  text
+}
+
+#' @noRd
+is_web_page <- function(resp) {
+  type <- httr2::resp_content_type(resp)
+  !is.na(type) && grepl("text/html", type, fixed = TRUE)
+}
+
+#' Fetch data from the ECB Data Portal API
+#'
+#' @param dataflow Character. The dataflow identifier (e.g. "EXR", "FM").
+#' @param key Character. The SDMX series key.
+#' @param from,to Optional start and end dates (see `ecb_period()`).
+#' @param cache Logical. If `TRUE` (the default), cache the downloaded file
+#'   locally and reuse it until it is older than `ecb_cache_ttl()` hours.
+#' @return A data frame with the columns of the CSV reply. Every column is
+#'   text except `OBS_VALUE`: a code such as "000000" or "F" must not become
+#'   0 or FALSE.
+#' @noRd
+ecb_fetch <- function(dataflow, key, from = NULL, to = NULL, cache = TRUE) {
+  for (x in list(dataflow, key)) {
+    if (!is.character(x) || length(x) != 1L || is.na(x) || !nzchar(x) || grepl("[?#[:space:]]", x)) {
+      cli::cli_abort("The dataflow and the key must each be one ECB code, e.g. {.val EXR} and {.val M.USD.EUR.SP00.A}.",
+                     call = NULL)
+    }
+  }
+  from <- ecb_period(from, "from")
+  to   <- ecb_period(to, "to")
+  url  <- paste0(
+    ecb_base_url, dataflow, "/", key, "?format=csvdata&detail=dataonly",
+    if (!is.null(from)) paste0("&startPeriod=", from),
+    if (!is.null(to))   paste0("&endPeriod=", to)
+  )
+
+  cache_file <- file.path(ecb_cache_dir(), ecb_cache_name(dataflow, url))
+  if (cache && ecb_cache_fresh(cache_file)) {
+    return(ecb_parse(readLines(cache_file, warn = FALSE, encoding = "UTF-8")))
   }
 
-  csv_text <- httr2::resp_body_string(resp)
-
-  if (cache) {
-    dir.create(cache_dir, recursive = TRUE, showWarnings = FALSE)
-    writeLines(csv_text, cache_file)
-  }
-
-  df <- utils::read.csv(text = csv_text, stringsAsFactors = FALSE)
-
-  if (nrow(df) == 0L) {
+  dates <- paste0(if (!is.null(from)) paste(" from", from),
+                  if (!is.null(to)) paste(" to", to))
+  no_data <- function() {
     cli::cli_abort(c(
-      "ECB API returned no data for dataflow {.val {dataflow}}.",
-      "i" = "Check that the series key and date range are valid.",
-      "i" = "Key used: {.val {key}}"
-    ))
+      "The ECB has no data for {.val {key}} in dataflow {.val {dataflow}}{dates}.",
+      "i" = "Check the key and the dates. {.fn list_ecb_dataflows} lists the dataflows."
+    ), class = "readecb_no_data", call = NULL)
   }
 
+  text <- ecb_perform(url, what = paste0("Dataflow ", dataflow, ", key ", key),
+                      no_data = no_data)
+  lines <- strsplit(text, "\r?\n")[[1L]]
+  # A range with no data in it is an empty reply with a normal status.
+  if (sum(nzchar(lines)) < 2L) no_data()
+  if (!grepl("^\"?KEY\"?,", lines[[1L]])) {
+    cli::cli_abort(c("The ECB sent something other than data.", "x" = "{substr(lines[[1L]], 1L, 100L)}"),
+                   class = "readecb_http_error", call = NULL)
+  }
+  df <- ecb_parse(lines)
+  if (cache) ecb_cache_write(function(path) writeLines(lines, path, useBytes = TRUE), cache_file)
   df
 }
 
+#' Read the ECB's CSV, leaving codes as they are
+#' @noRd
+ecb_parse <- function(lines) {
+  df <- utils::read.csv(text = lines, stringsAsFactors = FALSE, check.names = FALSE,
+                        colClasses = "character", na.strings = "", encoding = "UTF-8")
+  df$OBS_VALUE <- suppressWarnings(as.numeric(df$OBS_VALUE))
+  df
+}
 
-#' Parse ECB TIME_PERIOD values to Date
+#' Write a cache file beside its final place, then move it there
 #'
-#' Handles daily (`YYYY-MM-DD`), monthly (`YYYY-MM`), quarterly (`YYYY-QN`),
-#' and annual (`YYYY`) formats.
+#' A failed or interrupted write never leaves half a file, or destroys a good
+#' copy.
+#' @noRd
+ecb_cache_write <- function(write, path) {
+  dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
+  part <- tempfile("part_", tmpdir = dirname(path))
+  on.exit(unlink(part))
+  ok <- tryCatch(suppressWarnings({
+    write(part)
+    file.rename(part, path)
+  }), error = function(e) FALSE)
+  if (!ok) cli::cli_warn("Could not save the download in {.path {dirname(path)}}. The data are returned as usual.")
+}
+
+#' Cache file name: the dataflow and the MD5 of the whole address
+#' @noRd
+ecb_cache_name <- function(dataflow, url) {
+  tmp <- tempfile()
+  on.exit(unlink(tmp))
+  writeBin(charToRaw(enc2utf8(url)), tmp)
+  paste0(gsub("[^A-Za-z0-9]", "_", dataflow), "_", unname(tools::md5sum(tmp)), ".csv")
+}
+
+#' Check a start or end date
+#'
+#' The ECB takes a year, month, quarter, half-year, week or day. It reads
+#' anything else in its own way or ignores it, so other forms stop here.
+#' @noRd
+ecb_period <- function(x, arg) {
+  if (is.null(x)) return(NULL)
+  if (length(x) == 1L && !is.na(x)) {
+    if (inherits(x, c("Date", "POSIXt"))) return(format(x, "%Y-%m-%d"))
+    x <- trimws(as.character(x))
+    if (grepl("^\\d{4}(-(0[1-9]|1[0-2]|Q[1-4]|S[12]|W(0[1-9]|[1-4]\\d|5[0-3])))?$", x)) return(x)
+    if (grepl("^\\d{4}-\\d{2}-\\d{2}$", x) && !is.na(as.Date(x, format = "%Y-%m-%d"))) return(x)
+  }
+  cli::cli_abort(
+    "{.arg {arg}} must be one year, quarter, month or day, such as {.val 2024}, {.val 2024-Q1}, {.val 2024-03} or {.val 2024-03-15}.",
+    call = NULL
+  )
+}
+
+#' Check country codes: upper case, each once
+#' @noRd
+ecb_countries <- function(country) {
+  if (is.character(country)) country <- unique(toupper(trimws(country)))
+  if (!is.character(country) || length(country) == 0L || !all(grepl("^[A-Z][A-Z0-9]{1,2}$", country))) {
+    cli::cli_abort("{.arg country} must be one or more codes, such as {.val U2} for the euro area or {.val DE}.",
+                   call = NULL)
+  }
+  country
+}
+
+#' The columns every named function returns, in order of `label` and date
+#'
+#' `label` is a list of one named vector, such as the country of each row, or
+#' NULL. `levels` gives the order of its values.
+#' @noRd
+ecb_tidy <- function(df, label = NULL, levels = NULL) {
+  out <- data.frame(date = parse_ecb_date(df$TIME_PERIOD), stringsAsFactors = FALSE)
+  if (!is.null(label)) out[[names(label)]] <- unname(label[[1L]])
+  out$value <- df$OBS_VALUE
+  rank <- if (is.null(label)) 0L else match(label[[1L]], levels)
+  out <- out[order(rep_len(rank, nrow(out)), out$date), , drop = FALSE]
+  rownames(out) <- NULL
+  out
+}
+
+#' Tell the user which of several codes came back with nothing
+#' @noRd
+ecb_warn_missing <- function(asked, got, what) {
+  none <- setdiff(asked, got)
+  if (length(none) > 0L) {
+    cli::cli_warn("The ECB has no data for the {what}{cli::qty(none)}{?/s} {.val {none}} in this range.",
+                  call = NULL)
+  }
+}
+
+#' Turn ECB TIME_PERIOD values into the first day of each period
+#'
+#' Days (`2024-01-15`), months (`2024-01`), quarters (`2024-Q1`), half-years
+#' (`2024-S1`), ISO weeks (`2024-W01`, from Monday) and years (`2024`).
 #'
 #' @param x Character vector of TIME_PERIOD values.
 #' @return A Date vector.
 #' @noRd
 parse_ecb_date <- function(x) {
-  x <- as.character(x)
-  out <- rep(as.Date(NA), length(x))
+  x   <- as.character(x)
+  iso <- rep(NA_character_, length(x))
+  yr  <- substr(x, 1L, 4L)
+  is  <- function(pattern) !is.na(x) & grepl(pattern, x)
 
-  # Daily / business-daily: YYYY-MM-DD
+  i <- is("^\\d{4}-\\d{2}-\\d{2}$")
+  iso[i] <- x[i]
+  i <- is("^\\d{4}-\\d{2}$")
+  iso[i] <- paste0(x[i], "-01")
+  i <- is("^\\d{4}-Q[1-4]$")
+  iso[i] <- sprintf("%s-%02d-01", yr[i], 3L * as.integer(substr(x[i], 7L, 7L)) - 2L)
+  i <- is("^\\d{4}-S[12]$")
+  iso[i] <- sprintf("%s-%02d-01", yr[i], 6L * as.integer(substr(x[i], 7L, 7L)) - 5L)
+  i <- is("^\\d{4}$")
+  iso[i] <- paste0(x[i], "-01-01")
+  out <- as.Date(iso, format = "%Y-%m-%d")
 
-  daily <- grepl("^\\d{4}-\\d{2}-\\d{2}$", x)
-  if (any(daily)) {
-    out[daily] <- as.Date(x[daily])
-  }
-
-  # Monthly: YYYY-MM
-  monthly <- grepl("^\\d{4}-\\d{2}$", x) & !daily
-  if (any(monthly)) {
-    out[monthly] <- as.Date(paste0(x[monthly], "-01"))
-  }
-
-  # Quarterly: YYYY-Q1, YYYY-Q2, YYYY-Q3, YYYY-Q4
-  quarterly <- grepl("^\\d{4}-Q[1-4]$", x)
-  if (any(quarterly)) {
-    yr <- substr(x[quarterly], 1, 4)
-    q  <- substr(x[quarterly], 7, 7)
-    mn <- c("1" = "01", "2" = "04", "3" = "07", "4" = "10")[q]
-    out[quarterly] <- as.Date(paste0(yr, "-", mn, "-01"))
-  }
-
-  # Annual: YYYY
-  annual <- grepl("^\\d{4}$", x)
-  if (any(annual)) {
-    out[annual] <- as.Date(paste0(x[annual], "-01-01"))
-  }
-
+  # ISO week 1 is the week with 4 January in it. Weeks start on Monday.
+  i <- is("^\\d{4}-W\\d{2}$")
+  fourth <- as.Date(paste0(yr[i], "-01-04"), format = "%Y-%m-%d")
+  monday <- fourth - (as.integer(format(fourth, "%u")) - 1L)
+  out[i] <- monday + 7L * (as.integer(substr(x[i], 7L, 8L)) - 1L)
   out
 }

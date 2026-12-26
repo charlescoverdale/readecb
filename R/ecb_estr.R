@@ -1,16 +1,17 @@
 #' Euro short-term rate (ESTR)
 #'
-#' Returns the euro short-term rate, the ECB's benchmark overnight interest
-#' rate that replaced EONIA.
+#' Returns the euro short-term rate (ESTR), the ECB's benchmark overnight
+#' interest rate, for each trading day since 1 October 2019. It replaced EONIA.
 #'
-#' @param from Optional start date.
-#' @param to Optional end date.
+#' @param from,to Optional first and last period: a year (`"2024"`), quarter
+#'   (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`.
+#'   Both ends are included.
 #' @param cache Logical. Use cached data if available (default `TRUE`).
 #'
 #' @return A data frame with columns:
 #' \describe{
 #'   \item{date}{Date.}
-#'   \item{value}{Numeric. Rate in percent.}
+#'   \item{value}{Numeric. Rate in percent per annum.}
 #' }
 #'
 #' @family interest rates
@@ -30,13 +31,5 @@ ecb_estr <- function(from = NULL, to = NULL, cache = TRUE) {
     from = from, to = to, cache = cache
   )
   cli::cli_progress_done()
-
-  out <- data.frame(
-    date  = parse_ecb_date(df$TIME_PERIOD),
-    value = as.numeric(df$OBS_VALUE),
-    stringsAsFactors = FALSE
-  )
-  out <- out[order(out$date), ]
-  rownames(out) <- NULL
-  out
+  ecb_tidy(df)
 }

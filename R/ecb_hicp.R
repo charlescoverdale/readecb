@@ -18,13 +18,14 @@
 #'   * `"monthly_rate"` -- month-on-month percentage change. The ECB does
 #'     not publish this series, so it is computed from the index; the first
 #'     month of the requested range is therefore dropped.
-#' @param from Optional start date.
-#' @param to Optional end date.
+#' @param from,to Optional first and last period: a year (`"2024"`), quarter
+#'   (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`.
+#'   Both ends are included.
 #' @param cache Logical. Use cached data if available (default `TRUE`).
 #'
 #' @return A data frame with columns:
 #' \describe{
-#'   \item{date}{Date.}
+#'   \item{date}{Date. First day of the month.}
 #'   \item{country}{Character. Country or area code.}
 #'   \item{value}{Numeric. Inflation rate or index level.}
 #' }
@@ -44,11 +45,7 @@
 ecb_hicp <- function(country = "U2",
                      measure = c("annual_rate", "index", "monthly_rate"),
                      from = NULL, to = NULL, cache = TRUE) {
-  if (!is.character(country) || length(country) == 0L) {
-    cli::cli_abort("{.arg country} must be a non-empty character vector.")
-  }
-  country <- toupper(country)
-
+  country <- ecb_countries(country)
   measure <- match.arg(measure)
   suffix <- if (measure == "annual_rate") "ANR" else "INX"
 
@@ -59,18 +56,9 @@ ecb_hicp <- function(country = "U2",
   df <- ecb_fetch("HICP", key, from = from, to = to, cache = cache)
   cli::cli_progress_done()
 
-  out <- data.frame(
-    date    = parse_ecb_date(df$TIME_PERIOD),
-    country = df$REF_AREA,
-    value   = as.numeric(df$OBS_VALUE),
-    stringsAsFactors = FALSE
-  )
-  out <- out[order(out$country, out$date), ]
-
-  if (measure == "monthly_rate") {
-    out <- hicp_monthly_rate(out)
-  }
-
+  ecb_warn_missing(country, df$REF_AREA, "country")
+  out <- ecb_tidy(df, list(country = df$REF_AREA), sort(country))
+  if (measure == "monthly_rate") out <- hicp_monthly_rate(out)
   rownames(out) <- NULL
   out
 }

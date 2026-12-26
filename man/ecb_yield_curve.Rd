@@ -7,13 +7,12 @@
 ecb_yield_curve(tenor = "10Y", from = NULL, to = NULL, cache = TRUE)
 }
 \arguments{
-\item{tenor}{Character vector of tenors. Common values: \code{"3M"}, \code{"6M"},
-\code{"1Y"}, \code{"2Y"}, \code{"3Y"}, \code{"5Y"}, \code{"7Y"}, \code{"10Y"}, \code{"15Y"}, \code{"20Y"},
-\code{"30Y"}. Default is \code{"10Y"}.}
+\item{tenor}{Character vector of tenors from \code{"3M"} to \code{"30Y"}, in years and
+months: \code{"6M"}, \code{"2Y"}, \code{"10Y"} (the default), \code{"1Y6M"}.}
 
-\item{from}{Optional start date.}
-
-\item{to}{Optional end date.}
+\item{from, to}{Optional first and last period: a year (\code{"2024"}), quarter
+(\code{"2024-Q1"}), month (\code{"2024-03"}) or day (\code{"2024-03-15"}), or a \code{Date}.
+Both ends are included.}
 
 \item{cache}{Logical. Use cached data if available (default \code{TRUE}).}
 }
@@ -21,12 +20,15 @@ ecb_yield_curve(tenor = "10Y", from = NULL, to = NULL, cache = TRUE)
 A data frame with columns:
 \describe{
 \item{date}{Date.}
-\item{tenor}{Character. Bond maturity.}
-\item{value}{Numeric. Yield in percent per annum.}
+\item{tenor}{Character. Residual maturity.}
+\item{value}{Numeric. Spot rate in percent per annum.}
 }
 }
 \description{
-Returns AAA-rated euro area government bond yields for one or more tenors.
+Returns the ECB's fitted yield curve for euro area government bonds rated AAA,
+at one or more tenors, for each trading day since 6 September 2004. The
+yields are zero-coupon spot rates, continuously compounded, from a Svensson
+model, so they differ from the yields to maturity quoted in the press.
 }
 \examples{
 \donttest{

@@ -7,9 +7,9 @@
 ecb_government_debt(from = NULL, to = NULL, cache = TRUE)
 }
 \arguments{
-\item{from}{Optional start date (year, e.g. \code{"2000"}).}
-
-\item{to}{Optional end date.}
+\item{from, to}{Optional first and last period: a year (\code{"2024"}), quarter
+(\code{"2024-Q1"}), month (\code{"2024-03"}) or day (\code{"2024-03-15"}), or a \code{Date}.
+Both ends are included.}
 
 \item{cache}{Logical. Use cached data if available (default \code{TRUE}).}
 }
@@ -22,8 +22,9 @@ A data frame with columns:
 }
 \description{
 Returns the annual general government consolidated gross debt as a
-percentage of GDP for the euro area, from the ECB's government finance
-statistics dataset (GFS).
+percentage of GDP at the end of each year, from the ECB's government finance
+statistics dataset (GFS). It covers the 21 countries that use the euro now
+over the whole period.
 }
 \examples{
 \donttest{

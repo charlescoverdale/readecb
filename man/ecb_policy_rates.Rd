@@ -7,9 +7,9 @@
 ecb_policy_rates(from = NULL, to = NULL, cache = TRUE)
 }
 \arguments{
-\item{from}{Optional start date (e.g. \code{"2020"} or \code{"2020-01"}).}
-
-\item{to}{Optional end date.}
+\item{from, to}{Optional first and last period: a year (\code{"2024"}), quarter
+(\code{"2024-Q1"}), month (\code{"2024-03"}) or day (\code{"2024-03-15"}), or a \code{Date}.
+Both ends are included.}
 
 \item{cache}{Logical. Use cached data if available (default \code{TRUE}).}
 }
@@ -24,7 +24,9 @@ A data frame with columns:
 }
 \description{
 Returns the three main ECB policy rates: the main refinancing operations
-rate, the deposit facility rate, and the marginal lending facility rate.
+rate, the deposit facility rate, and the marginal lending facility rate, for
+every calendar day since 1 January 1999. From 28 June 2000 to 14 October 2008
+the main refinancing rate is the minimum bid rate of the ECB's auctions.
 }
 \examples{
 \donttest{

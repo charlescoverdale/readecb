@@ -11,14 +11,20 @@ A data frame with columns:
 \describe{
 \item{code}{Character. ISO 4217 currency code.}
 \item{currency}{Character. Currency name.}
+\item{last}{Date. The last month with a rate, or \code{NA} if the ECB still
+publishes it.}
 }
 }
 \description{
-Returns a data frame of ISO 4217 currency codes for which the ECB publishes
-reference exchange rates. No network call is made.
+Returns the currencies for which the ECB publishes an exchange rate against
+the euro, including those that have ended or are no longer quoted. No network
+call is made.
 }
 \examples{
 list_exchange_rates()
+
+# Currencies with no current rate
+subset(list_exchange_rates(), !is.na(last))
 }
 \seealso{
 Other exchange rates:

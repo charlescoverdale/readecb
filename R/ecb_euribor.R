@@ -1,18 +1,19 @@
 #' EURIBOR interbank lending rates
 #'
-#' Returns EURIBOR (Euro Interbank Offered Rate) at one or more tenors.
-#' EURIBOR is the benchmark rate at which euro area banks lend to each other,
-#' widely used as a reference rate for mortgages, loans, and derivatives.
+#' Returns the monthly average of EURIBOR (Euro Interbank Offered Rate) at one or
+#' more tenors. EURIBOR is the benchmark rate at which euro area banks lend to
+#' each other, and a reference rate for mortgages, loans and derivatives.
 #'
 #' @param tenor One or more of `"1M"` (1 month), `"3M"` (default), `"6M"`,
 #'   or `"12M"`.
-#' @param from Optional start date.
-#' @param to Optional end date.
+#' @param from,to Optional first and last period: a year (`"2024"`), quarter
+#'   (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`.
+#'   Both ends are included.
 #' @param cache Logical. Use cached data if available (default `TRUE`).
 #'
 #' @return A data frame with columns:
 #' \describe{
-#'   \item{date}{Date.}
+#'   \item{date}{Date. First day of the month.}
 #'   \item{tenor}{Character. EURIBOR maturity.}
 #'   \item{value}{Numeric. Rate in percent per annum.}
 #' }
@@ -37,11 +38,9 @@ ecb_euribor <- function(tenor = "3M", from = NULL, to = NULL, cache = TRUE) {
   )
 
   valid <- names(tenor_map)
-  bad <- setdiff(tenor, valid)
-  if (length(bad) > 0) {
-    cli::cli_abort(
-      "Invalid tenor{?s}: {.val {bad}}. Must be one of {.val {valid}}."
-    )
+  if (is.character(tenor)) tenor <- unique(toupper(trimws(tenor)))
+  if (length(tenor) == 0L || !all(tenor %in% valid)) {
+    cli::cli_abort("{.arg tenor} must be one or more of {.val {valid}}.")
   }
 
   fm_ids <- unname(tenor_map[tenor])
@@ -52,17 +51,7 @@ ecb_euribor <- function(tenor = "3M", from = NULL, to = NULL, cache = TRUE) {
   df <- ecb_fetch("FM", key, from = from, to = to, cache = cache)
   cli::cli_progress_done()
 
-  # Reverse map PROVIDER_FM_ID back to tenor labels
-  reverse_map <- stats::setNames(names(tenor_map), tenor_map)
-  tenor_labels <- unname(reverse_map[df$PROVIDER_FM_ID])
-
-  out <- data.frame(
-    date  = parse_ecb_date(df$TIME_PERIOD),
-    tenor = tenor_labels,
-    value = as.numeric(df$OBS_VALUE),
-    stringsAsFactors = FALSE
-  )
-  out <- out[order(out$tenor, out$date), ]
-  rownames(out) <- NULL
-  out
+  got <- names(tenor_map)[match(df$PROVIDER_FM_ID, tenor_map)]
+  ecb_warn_missing(tenor, got, "tenor")
+  ecb_tidy(df, list(tenor = got), valid)
 }

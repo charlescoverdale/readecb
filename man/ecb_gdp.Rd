@@ -7,9 +7,9 @@
 ecb_gdp(from = NULL, to = NULL, cache = TRUE)
 }
 \arguments{
-\item{from}{Optional start date.}
-
-\item{to}{Optional end date.}
+\item{from, to}{Optional first and last period: a year (\code{"2024"}), quarter
+(\code{"2024-Q1"}), month (\code{"2024-03"}) or day (\code{"2024-03-15"}), or a \code{Date}.
+Both ends are included.}
 
 \item{cache}{Logical. Use cached data if available (default \code{TRUE}).}
 }
@@ -17,12 +17,14 @@ ecb_gdp(from = NULL, to = NULL, cache = TRUE)
 A data frame with columns:
 \describe{
 \item{date}{Date. First day of the quarter.}
-\item{value}{Numeric. GDP in millions of euros (chain-linked volumes).}
+\item{value}{Numeric. GDP in the quarter in millions of euros
+(chain-linked volumes). It is not at an annual rate.}
 }
 }
 \description{
 Returns quarterly real GDP for the euro area from the ECB's national
-accounts dataset (MNA).
+accounts dataset (MNA). The figures are adjusted for seasons and working
+days, and cover the 21 countries that use the euro now over the whole period.
 }
 \examples{
 \donttest{

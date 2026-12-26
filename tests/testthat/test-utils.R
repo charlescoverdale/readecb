@@ -26,7 +26,7 @@ test_that("parse_ecb_date handles annual dates", {
 })
 
 test_that("parse_ecb_date returns NA for unrecognised formats", {
-  x <- c("not-a-date", "2024-W01")
+  x <- c("not-a-date", "2024-X01", "")
   result <- readecb:::parse_ecb_date(x)
   expect_true(all(is.na(result)))
 })

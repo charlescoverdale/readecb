@@ -10,24 +10,24 @@ ecb_euribor(tenor = "3M", from = NULL, to = NULL, cache = TRUE)
 \item{tenor}{One or more of \code{"1M"} (1 month), \code{"3M"} (default), \code{"6M"},
 or \code{"12M"}.}
 
-\item{from}{Optional start date.}
-
-\item{to}{Optional end date.}
+\item{from, to}{Optional first and last period: a year (\code{"2024"}), quarter
+(\code{"2024-Q1"}), month (\code{"2024-03"}) or day (\code{"2024-03-15"}), or a \code{Date}.
+Both ends are included.}
 
 \item{cache}{Logical. Use cached data if available (default \code{TRUE}).}
 }
 \value{
 A data frame with columns:
 \describe{
-\item{date}{Date.}
+\item{date}{Date. First day of the month.}
 \item{tenor}{Character. EURIBOR maturity.}
 \item{value}{Numeric. Rate in percent per annum.}
 }
 }
 \description{
-Returns EURIBOR (Euro Interbank Offered Rate) at one or more tenors.
-EURIBOR is the benchmark rate at which euro area banks lend to each other,
-widely used as a reference rate for mortgages, loans, and derivatives.
+Returns the monthly average of EURIBOR (Euro Interbank Offered Rate) at one or
+more tenors. EURIBOR is the benchmark rate at which euro area banks lend to
+each other, and a reference rate for mortgages, loans and derivatives.
 }
 \examples{
 \donttest{

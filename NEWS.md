@@ -2,6 +2,48 @@
 
 ## Bug fixes
 
+* `ecb_lending_rates()` returned the wrong series. It gave the rate on
+  consumer loans to households, not what companies pay: 7.15% for October
+  2026, where the ECB's figure for companies is 3.91%. It now returns the
+  ECB's cost-of-borrowing indicator for corporations, as its help always
+  said. Results from earlier versions need to be replaced.
+
+* `list_ecb_dataflows()` gave `NA` for every name, because the ECB now writes
+  them in another form. Each name is now read from inside its own dataflow.
+
+* `ecb_get()` changed some of the ECB's codes. The code `000000` became `0`,
+  and a column holding only `F` became `FALSE`. All columns are now text
+  apart from the date and the value.
+
+* `ecb_get()` returned `NA` as the date of weekly and half-yearly series.
+  They now have the first day of the week or half-year, and a period that
+  cannot be read gives a warning.
+
+* `ecb_mortgage_rates()` and `ecb_lending_rates()` take several countries, in
+  upper or lower case, as `ecb_hicp()` does.
+
+* If the ECB has nothing for one of several countries, currencies or
+  maturities, there is now a warning that names it. Before, it was left out
+  of the result in silence.
+
+* A period with no data in it stopped with "Can't retrieve empty body". The
+  error now names the series and the dates. When the ECB refuses a key, the
+  error passes on its reason.
+
+* `from` and `to` are checked. A date such as `"01/02/2024"` used to go to
+  the ECB as it was.
+
+* Two different requests could share a cache file, so that one returned the
+  other's data. Each request now has its own. An interrupted or failed
+  download no longer leaves a damaged file in the cache.
+
+* The first 30 requests of a session went out at once, which could make the
+  ECB block the connection for a while. There are now at most five at once,
+  then one every two seconds. This needs httr2 1.2.2.
+
+* `ecb_euribor("2M")` stopped with an error about plurals. It now lists the
+  maturities.
+
 * `clear_cache()` deletes only files that readecb downloaded. If you had
   pointed `options(readecb.cache_dir = )` at a folder that held your own
   work, it deleted everything in it, including subfolders. The default cache
@@ -17,6 +59,23 @@
   ECB Data Portal API" error. Slow but progressing downloads still finish.
   Set `options(readecb.timeout = <seconds>)` for a hard cap on the whole
   request. This affected every data function and `list_ecb_dataflows()`.
+
+## Other changes
+
+* `list_exchange_rates()` includes the 12 currencies it left out that the ECB
+  still has history for, such as the Greek drachma and the Lithuanian litas,
+  and `ecb_exchange_rate()` returns them. A new column, `last`, gives the last
+  month of each currency that has ended.
+
+* `ecb_euribor()` and `ecb_yield_curve()` return maturities from short to
+  long. They used to be in alphabetical order, with `"10Y"` before `"2Y"`.
+
+* The help pages now say which series are seasonally adjusted, which cover
+  the current members of the euro area throughout, and that the yield curve is
+  made of zero-coupon spot rates.
+
+* The examples in the README are now the output of running them. Several of
+  the figures printed there before were wrong.
 
 # readecb 0.1.5
 

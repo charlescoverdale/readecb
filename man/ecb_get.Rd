@@ -12,19 +12,22 @@ ecb_get(dataflow, key, from = NULL, to = NULL, cache = TRUE)
 \item{key}{Character. The SDMX dimension key (e.g.
 \code{"M.USD.EUR.SP00.A"}).}
 
-\item{from}{Optional start date.}
-
-\item{to}{Optional end date.}
+\item{from, to}{Optional first and last period: a year (\code{"2024"}), quarter
+(\code{"2024-Q1"}), month (\code{"2024-03"}) or day (\code{"2024-03-15"}), or a \code{Date}.
+Both ends are included.}
 
 \item{cache}{Logical. Use cached data if available (default \code{TRUE}).}
 }
 \value{
-A data frame. Columns vary by dataflow but always include
-\code{TIME_PERIOD} and \code{OBS_VALUE}.
+A data frame with one row per observation. \code{TIME_PERIOD} is the first
+day of each period, as a \code{Date}, and \code{OBS_VALUE} is numeric. The other
+columns are the dimensions of the dataflow, as text.
 }
 \description{
-A generic fetcher for direct access to any of the ECB's dataflows. Use
-\code{\link[=list_ecb_dataflows]{list_ecb_dataflows()}} to discover available dataflows.
+Fetches any of the ECB's data by dataflow and key. \code{\link[=list_ecb_dataflows]{list_ecb_dataflows()}}
+lists the dataflows. The key has one code for each dimension, separated by
+dots. Leave a dimension empty for all its values, and join several with \code{+}.
+The key of every series is on its page at \url{https://data.ecb.europa.eu}.
 }
 \examples{
 \donttest{

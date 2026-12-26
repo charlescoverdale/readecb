@@ -7,27 +7,27 @@
 ecb_lending_rates(country = "U2", from = NULL, to = NULL, cache = TRUE)
 }
 \arguments{
-\item{country}{Character. Country code: \code{"U2"} for the euro area aggregate
-(default), or an ISO 2-letter code such as \code{"DE"}, \code{"FR"}, \code{"IT"},
-\code{"ES"}.}
+\item{country}{Character vector of country codes: \code{"U2"} for the euro area
+(default), or two-letter codes such as \code{"DE"}, \code{"FR"}, \code{"IT"}, \code{"ES"}.}
 
-\item{from}{Optional start date.}
-
-\item{to}{Optional end date.}
+\item{from, to}{Optional first and last period: a year (\code{"2024"}), quarter
+(\code{"2024-Q1"}), month (\code{"2024-03"}) or day (\code{"2024-03-15"}), or a \code{Date}.
+Both ends are included.}
 
 \item{cache}{Logical. Use cached data if available (default \code{TRUE}).}
 }
 \value{
 A data frame with columns:
 \describe{
-\item{date}{Date.}
+\item{date}{Date. First day of the month.}
 \item{country}{Character. Country or area code.}
 \item{value}{Numeric. Interest rate in percent per annum.}
 }
 }
 \description{
-Returns the composite cost-of-borrowing indicator for loans to
-non-financial corporations in the euro area or a specific country.
+Returns the ECB's composite cost-of-borrowing indicator for loans to
+non-financial corporations: what companies pay on new loans of every length,
+weighted by a moving average of the amounts lent.
 }
 \examples{
 \donttest{

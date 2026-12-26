@@ -14,22 +14,24 @@ ecb_money_supply(
 \arguments{
 \item{aggregate}{One of \code{"M3"} (default), \code{"M2"}, or \code{"M1"}.}
 
-\item{from}{Optional start date.}
-
-\item{to}{Optional end date.}
+\item{from, to}{Optional first and last period: a year (\code{"2024"}), quarter
+(\code{"2024-Q1"}), month (\code{"2024-03"}) or day (\code{"2024-03-15"}), or a \code{Date}.
+Both ends are included.}
 
 \item{cache}{Logical. Use cached data if available (default \code{TRUE}).}
 }
 \value{
 A data frame with columns:
 \describe{
-\item{date}{Date.}
+\item{date}{Date. First day of the month.}
 \item{value}{Numeric. Outstanding amount in millions of euros.}
 }
 }
 \description{
-Returns outstanding amounts for M1, M2, or M3 monetary aggregates in the
-euro area.
+Returns the amounts of M1, M2 or M3 outstanding in the euro area at the end of
+each month. They are not seasonally adjusted. For the adjusted series the ECB
+quotes in its press releases, use
+\code{ecb_get("BSI", "M.U2.Y.V.M30.X.1.U2.2300.Z01.E")}.
 }
 \examples{
 \donttest{

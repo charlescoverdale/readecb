@@ -7,9 +7,9 @@
 ecb_estr(from = NULL, to = NULL, cache = TRUE)
 }
 \arguments{
-\item{from}{Optional start date.}
-
-\item{to}{Optional end date.}
+\item{from, to}{Optional first and last period: a year (\code{"2024"}), quarter
+(\code{"2024-Q1"}), month (\code{"2024-03"}) or day (\code{"2024-03-15"}), or a \code{Date}.
+Both ends are included.}
 
 \item{cache}{Logical. Use cached data if available (default \code{TRUE}).}
 }
@@ -17,12 +17,12 @@ ecb_estr(from = NULL, to = NULL, cache = TRUE)
 A data frame with columns:
 \describe{
 \item{date}{Date.}
-\item{value}{Numeric. Rate in percent.}
+\item{value}{Numeric. Rate in percent per annum.}
 }
 }
 \description{
-Returns the euro short-term rate, the ECB's benchmark overnight interest
-rate that replaced EONIA.
+Returns the euro short-term rate (ESTR), the ECB's benchmark overnight
+interest rate, for each trading day since 1 October 2019. It replaced EONIA.
 }
 \examples{
 \donttest{

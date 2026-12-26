@@ -1,39 +1,58 @@
 #' List available exchange rate currencies
 #'
-#' Returns a data frame of ISO 4217 currency codes for which the ECB publishes
-#' reference exchange rates. No network call is made.
+#' Returns the currencies for which the ECB publishes an exchange rate against
+#' the euro, including those that have ended or are no longer quoted. No network
+#' call is made.
 #'
 #' @return A data frame with columns:
 #' \describe{
 #'   \item{code}{Character. ISO 4217 currency code.}
 #'   \item{currency}{Character. Currency name.}
+#'   \item{last}{Date. The last month with a rate, or `NA` if the ECB still
+#'     publishes it.}
 #' }
 #'
 #' @family exchange rates
 #' @export
 #' @examples
 #' list_exchange_rates()
+#'
+#' # Currencies with no current rate
+#' subset(list_exchange_rates(), !is.na(last))
 list_exchange_rates <- function() {
+  current <- c(
+    USD = "US dollar", JPY = "Japanese yen", GBP = "Pound sterling",
+    CHF = "Swiss franc", AUD = "Australian dollar", CAD = "Canadian dollar",
+    SEK = "Swedish krona", NOK = "Norwegian krone", DKK = "Danish krone",
+    NZD = "New Zealand dollar", CNY = "Chinese yuan renminbi",
+    HKD = "Hong Kong dollar", SGD = "Singapore dollar",
+    KRW = "South Korean won", THB = "Thai baht", MYR = "Malaysian ringgit",
+    PHP = "Philippine peso", IDR = "Indonesian rupiah", INR = "Indian rupee",
+    BRL = "Brazilian real", MXN = "Mexican peso", ZAR = "South African rand",
+    TRY = "Turkish lira", PLN = "Polish zloty", CZK = "Czech koruna",
+    HUF = "Hungarian forint", RON = "Romanian leu", ISK = "Icelandic krona",
+    ILS = "Israeli shekel"
+  )
+  ended <- c(
+    BGN = "Bulgarian lev", HRK = "Croatian kuna", RUB = "Russian rouble",
+    LTL = "Lithuanian litas", LVL = "Latvian lats", EEK = "Estonian kroon",
+    SKK = "Slovak koruna", CYP = "Cyprus pound", MTL = "Maltese lira",
+    SIT = "Slovenian tolar", GRD = "Greek drachma",
+    TWD = "New Taiwan dollar", ARS = "Argentine peso",
+    DZD = "Algerian dinar", MAD = "Moroccan dirham"
+  )
+  last <- c(
+    BGN = "2025-12", HRK = "2022-12", RUB = "2022-02", LTL = "2014-12",
+    LVL = "2013-12", EEK = "2010-12", SKK = "2008-12", CYP = "2007-12",
+    MTL = "2007-12", SIT = "2006-12", GRD = "2000-12", TWD = "2020-10",
+    ARS = "2020-10", DZD = "2020-10", MAD = "2020-10"
+  )
+  all <- c(current, ended)
   data.frame(
-    code = c(
-      "USD", "JPY", "GBP", "CHF", "AUD", "CAD", "SEK", "NOK", "DKK",
-      "NZD", "CNY", "HKD", "SGD", "KRW", "THB", "MYR", "PHP", "IDR",
-      "INR", "BRL", "MXN", "ZAR", "TRY", "PLN", "CZK", "HUF", "BGN",
-      "RON", "HRK", "ISK", "ILS", "RUB"
-    ),
-    currency = c(
-      "US dollar", "Japanese yen", "Pound sterling", "Swiss franc",
-      "Australian dollar", "Canadian dollar", "Swedish krona",
-      "Norwegian krone", "Danish krone", "New Zealand dollar",
-      "Chinese yuan renminbi", "Hong Kong dollar", "Singapore dollar",
-      "South Korean won", "Thai baht", "Malaysian ringgit",
-      "Philippine peso", "Indonesian rupiah", "Indian rupee",
-      "Brazilian real", "Mexican peso", "South African rand",
-      "Turkish lira", "Polish zloty", "Czech koruna",
-      "Hungarian forint", "Bulgarian lev", "Romanian leu",
-      "Croatian kuna", "Icelandic krona", "Israeli shekel",
-      "Russian rouble"
-    ),
+    code     = names(all),
+    currency = unname(all),
+    last     = as.Date(c(rep(NA_character_, length(current)),
+                         paste0(last[names(ended)], "-01")), format = "%Y-%m-%d"),
     stringsAsFactors = FALSE
   )
 }
@@ -71,63 +90,38 @@ list_ecb_dataflows <- function(cache = TRUE) {
   }
 
   cli::cli_progress_step("Fetching ECB dataflow list")
-  url <- "https://data-api.ecb.europa.eu/service/dataflow/ECB"
-  req <- ecb_request(url)
-  req <- httr2::req_headers(req, Accept = "application/xml")
-  req <- httr2::req_retry(req, max_tries = 3L, backoff = ~ 2)
-  # Return HTTP errors as responses so a refusal is reported as one, not
-  # as a connection failure.
-  req <- httr2::req_error(req, is_error = function(resp) FALSE)
-  resp <- tryCatch(
-    httr2::req_perform(req),
-    error = function(e) {
-      cli::cli_abort(c(
-        "Failed to connect to the ECB Data Portal API.",
-        "i" = "Check your internet connection or try again later.",
-        "i" = "Original error: {conditionMessage(e)}"
-      ))
-    }
-  )
-  if (httr2::resp_status(resp) >= 400L) {
-    cli::cli_abort(
-      "The ECB Data Portal returned HTTP {httr2::resp_status(resp)} for the dataflow list."
-    )
-  }
+  xml <- ecb_perform("https://data-api.ecb.europa.eu/service/dataflow/ECB",
+                     what = "The list of dataflows.", accept = "application/xml")
   cli::cli_progress_done()
 
-  body <- httr2::resp_body_string(resp)
+  out <- parse_dataflows(xml)
+  if (cache) ecb_cache_write(function(path) saveRDS(out, path), cache_file)
+  out
+}
 
-  # Extract dataflow IDs and names from XML without xml2 dependency
-  # Pattern: <Dataflow id="XXX" ...>...<Name ...>YYY</Name>
-  id_matches <- regmatches(
-    body,
-    gregexpr('Dataflow[^>]*id="([^"]+)"', body)
-  )[[1]]
-  ids <- sub('.*id="([^"]+)".*', "\\1", id_matches)
-
-  name_matches <- regmatches(
-    body,
-    gregexpr("<Name[^>]*>[^<]+</Name>", body)
-  )[[1]]
-  names_clean <- sub("<Name[^>]*>([^<]+)</Name>", "\\1", name_matches)
-
-  # The first Name element is typically for the structure, skip it if lengths
-
-  # don't match
-  if (length(names_clean) > length(ids)) {
-    names_clean <- names_clean[seq_along(ids)]
+#' Read the dataflows out of the ECB's XML
+#'
+#' Each `<str:Dataflow id="EXR" ...>` holds its own `<com:Name>`. The name is
+#' looked for inside its dataflow, so a dataflow without one gets NA and does
+#' not take the next one's.
+#' @noRd
+parse_dataflows <- function(xml) {
+  flows <- regmatches(xml, gregexpr("<([A-Za-z]+:)?Dataflow [^>]*>.*?</([A-Za-z]+:)?Dataflow>",
+                                    xml, perl = TRUE))[[1L]]
+  if (length(flows) == 0L) {
+    cli::cli_abort("The ECB sent no list of dataflows.", class = "readecb_http_error", call = NULL)
   }
-
-  out <- data.frame(
-    dataflow_id = ids,
-    name        = names_clean[seq_along(ids)],
+  first <- function(pattern, x) {
+    m <- regmatches(x, regexec(pattern, x, perl = TRUE))
+    vapply(m, function(p) if (length(p) >= 2L) p[length(p)] else NA_character_, "")
+  }
+  name <- first("<([A-Za-z]+:)?Name(?: [^>]*)?>([^<]*)<", flows)
+  for (e in list(c("&lt;", "<"), c("&gt;", ">"), c("&quot;", "\""), c("&apos;", "'"), c("&amp;", "&"))) {
+    name <- gsub(e[1L], e[2L], name, fixed = TRUE)
+  }
+  data.frame(
+    dataflow_id = first("^<[^>]*\\sid=\"([^\"]+)\"", flows),
+    name        = trimws(name),
     stringsAsFactors = FALSE
   )
-
-  if (cache) {
-    dir.create(cache_dir, recursive = TRUE, showWarnings = FALSE)
-    saveRDS(out, cache_file)
-  }
-
-  out
 }

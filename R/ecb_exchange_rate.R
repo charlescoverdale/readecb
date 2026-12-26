@@ -1,13 +1,18 @@
 #' Euro exchange rates
 #'
-#' Returns ECB reference exchange rates for one or more currencies against the
-#' euro.
+#' Returns the ECB's exchange rates for one or more currencies against the euro:
+#' the average of the month, or the rate at 14:15 Central European Time on each
+#' trading day.
+#'
+#' Some currencies have ended, or are no longer quoted. [list_exchange_rates()]
+#' gives the last month of each.
 #'
 #' @param currency Character vector of ISO 4217 currency codes (e.g. `"USD"`,
 #'   `"GBP"`). Use [list_exchange_rates()] to see available currencies.
 #' @param frequency One of `"monthly"` (default) or `"daily"`.
-#' @param from Optional start date.
-#' @param to Optional end date.
+#' @param from,to Optional first and last period: a year (`"2024"`), quarter
+#'   (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`.
+#'   Both ends are included.
 #' @param cache Logical. Use cached data if available (default `TRUE`).
 #'
 #' @return A data frame with columns:
@@ -33,12 +38,13 @@ ecb_exchange_rate <- function(currency = "USD",
                               from = NULL, to = NULL, cache = TRUE) {
   frequency <- match.arg(frequency)
 
-  currency <- toupper(currency)
+  if (is.character(currency)) currency <- unique(toupper(trimws(currency)))
   valid_codes <- list_exchange_rates()$code
   bad <- setdiff(currency, valid_codes)
-  if (length(bad) > 0L) {
+  if (length(currency) == 0L || length(bad) > 0L) {
     cli::cli_abort(c(
-      "{.val {bad}} {?is/are} not valid ECB exchange rate currency code{?s}.",
+      if (length(currency) == 0L) "{.arg currency} is empty." else
+        "The ECB has no exchange rate for {.val {bad}}.",
       "i" = "Run {.fn list_exchange_rates} to see available currencies."
     ))
   }
@@ -51,14 +57,6 @@ ecb_exchange_rate <- function(currency = "USD",
   df <- ecb_fetch("EXR", key, from = from, to = to, cache = cache)
   cli::cli_progress_done()
 
-  out <- data.frame(
-    date     = parse_ecb_date(df$TIME_PERIOD),
-    currency = df$CURRENCY,
-    value    = as.numeric(df$OBS_VALUE),
-    stringsAsFactors = FALSE
-  )
-  out <- out[order(out$currency, out$date), ]
-  rownames(out) <- NULL
-
-  out
+  ecb_warn_missing(currency, df$CURRENCY, "currency")
+  ecb_tidy(df, list(currency = df$CURRENCY), sort(currency))
 }

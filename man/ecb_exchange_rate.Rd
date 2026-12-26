@@ -18,9 +18,9 @@ ecb_exchange_rate(
 
 \item{frequency}{One of \code{"monthly"} (default) or \code{"daily"}.}
 
-\item{from}{Optional start date.}
-
-\item{to}{Optional end date.}
+\item{from, to}{Optional first and last period: a year (\code{"2024"}), quarter
+(\code{"2024-Q1"}), month (\code{"2024-03"}) or day (\code{"2024-03-15"}), or a \code{Date}.
+Both ends are included.}
 
 \item{cache}{Logical. Use cached data if available (default \code{TRUE}).}
 }
@@ -33,8 +33,13 @@ A data frame with columns:
 }
 }
 \description{
-Returns ECB reference exchange rates for one or more currencies against the
-euro.
+Returns the ECB's exchange rates for one or more currencies against the euro:
+the average of the month, or the rate at 14:15 Central European Time on each
+trading day.
+}
+\details{
+Some currencies have ended, or are no longer quoted. \code{\link[=list_exchange_rates]{list_exchange_rates()}}
+gives the last month of each.
 }
 \examples{
 \donttest{
