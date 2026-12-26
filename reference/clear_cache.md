@@ -13,6 +13,11 @@ clear_cache()
 
 Invisible `NULL`.
 
+## Details
+
+In a folder set with `options(readecb.cache_dir = )`, only files that
+readecb downloaded are deleted. Anything else there is left alone.
+
 ## See also
 
 Other data access:
@@ -24,9 +29,9 @@ Other data access:
 
 ``` r
 # \donttest{
-op <- options(readecb.cache_dir = tempdir())
+op <- options(readecb.cache_dir = file.path(tempdir(), "readecb"))
 clear_cache()
-#> ✔ Cache cleared.
+#> ℹ No cache to clear.
 options(op)
 # }
 ```

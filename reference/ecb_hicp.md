@@ -37,13 +37,11 @@ ecb_hicp(
     not publish this series, so it is computed from the index; the first
     month of the requested range is therefore dropped.
 
-- from:
+- from, to:
 
-  Optional start date.
-
-- to:
-
-  Optional end date.
+  Optional first and last period: a year (`"2024"`), quarter
+  (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a
+  `Date`. Both ends are included.
 
 - cache:
 
@@ -55,7 +53,7 @@ A data frame with columns:
 
 - date:
 
-  Date.
+  Date. First day of the month.
 
 - country:
 
@@ -82,13 +80,16 @@ try({
   ecb_hicp(measure = "monthly_rate", from = "2025-01")
 })
 #> ℹ Fetching HICP data
-#> ✔ Fetching HICP data [2s]
+#> ✔ Fetching HICP data [1.2s]
 #> 
 #> ℹ Fetching HICP data
-#> ✔ Fetching HICP data [2s]
+#> ✔ Fetching HICP data [1.6s]
 #> 
 #> ℹ Fetching HICP data
-#> ✔ Fetching HICP data [2.2s]
+#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
+#> ℹ Fetching HICP data
+
+#> ✔ Fetching HICP data [2.8s]
 #> 
 #>          date country value
 #> 1  2025-02-01      U2   0.4

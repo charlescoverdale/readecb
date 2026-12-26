@@ -1,7 +1,8 @@
 # Euro exchange rates
 
-Returns ECB reference exchange rates for one or more currencies against
-the euro.
+Returns the ECB's exchange rates for one or more currencies against the
+euro: the average of the month, or the rate at 14:15 Central European
+Time on each trading day.
 
 ## Usage
 
@@ -28,13 +29,11 @@ ecb_exchange_rate(
 
   One of `"monthly"` (default) or `"daily"`.
 
-- from:
+- from, to:
 
-  Optional start date.
-
-- to:
-
-  Optional end date.
+  Optional first and last period: a year (`"2024"`), quarter
+  (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a
+  `Date`. Both ends are included.
 
 - cache:
 
@@ -56,6 +55,12 @@ A data frame with columns:
 
   Numeric. Units of foreign currency per euro.
 
+## Details
+
+Some currencies have ended, or are no longer quoted.
+[`list_exchange_rates()`](https://charlescoverdale.github.io/readecb/reference/list_exchange_rates.md)
+gives the last month of each.
+
 ## See also
 
 Other exchange rates:
@@ -71,10 +76,10 @@ try({
   ecb_exchange_rate(c("USD", "GBP", "JPY"), from = "2024-01")
 })
 #> ℹ Fetching ECB exchange rates
-#> ✔ Fetching ECB exchange rates [3.7s]
+#> ✔ Fetching ECB exchange rates [364ms]
 #> 
 #> ℹ Fetching ECB exchange rates
-#> ✔ Fetching ECB exchange rates [2s]
+#> ✔ Fetching ECB exchange rates [354ms]
 #> 
 #>           date currency       value
 #> 1   2024-01-01      GBP   0.8587309

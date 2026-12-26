@@ -1,7 +1,8 @@
 # Euro short-term rate (ESTR)
 
-Returns the euro short-term rate, the ECB's benchmark overnight interest
-rate that replaced EONIA.
+Returns the euro short-term rate (ESTR), the ECB's benchmark overnight
+interest rate, for each trading day since 1 October 2019. It replaced
+EONIA.
 
 ## Usage
 
@@ -11,13 +12,11 @@ ecb_estr(from = NULL, to = NULL, cache = TRUE)
 
 ## Arguments
 
-- from:
+- from, to:
 
-  Optional start date.
-
-- to:
-
-  Optional end date.
+  Optional first and last period: a year (`"2024"`), quarter
+  (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a
+  `Date`. Both ends are included.
 
 - cache:
 
@@ -33,7 +32,7 @@ A data frame with columns:
 
 - value:
 
-  Numeric. Rate in percent.
+  Numeric. Rate in percent per annum.
 
 ## See also
 
@@ -50,7 +49,7 @@ try({
   ecb_estr(from = "2024-01")
 })
 #> ℹ Fetching ESTR data
-#> ✔ Fetching ESTR data [2.8s]
+#> ✔ Fetching ESTR data [700ms]
 #> 
 #>           date value
 #> 1   2024-01-02 3.906
@@ -808,6 +807,13 @@ try({
 #> 753 2026-12-10 2.443
 #> 754 2026-12-11 2.442
 #> 755 2026-12-14 2.443
+#> 756 2026-12-15 2.443
+#> 757 2026-12-16 2.443
+#> 758 2026-12-17 2.443
+#> 759 2026-12-18 2.447
+#> 760 2026-12-21 2.445
+#> 761 2026-12-22 2.446
+#> 762 2026-12-23 2.697
 options(op)
 # }
 ```

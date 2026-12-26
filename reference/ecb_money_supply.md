@@ -1,7 +1,9 @@
 # Euro area monetary aggregates
 
-Returns outstanding amounts for M1, M2, or M3 monetary aggregates in the
-euro area.
+Returns the amounts of M1, M2 or M3 outstanding in the euro area at the
+end of each month. They are not seasonally adjusted. For the adjusted
+series the ECB quotes in its press releases, use
+`ecb_get("BSI", "M.U2.Y.V.M30.X.1.U2.2300.Z01.E")`.
 
 ## Usage
 
@@ -20,13 +22,11 @@ ecb_money_supply(
 
   One of `"M3"` (default), `"M2"`, or `"M1"`.
 
-- from:
+- from, to:
 
-  Optional start date.
-
-- to:
-
-  Optional end date.
+  Optional first and last period: a year (`"2024"`), quarter
+  (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a
+  `Date`. Both ends are included.
 
 - cache:
 
@@ -38,7 +38,7 @@ A data frame with columns:
 
 - date:
 
-  Date.
+  Date. First day of the month.
 
 - value:
 
@@ -59,7 +59,7 @@ try({
   ecb_money_supply("M3", from = "2020-01")
 })
 #> ℹ Fetching M3 data
-#> ✔ Fetching M3 data [2.5s]
+#> ✔ Fetching M3 data [1.4s]
 #> 
 #>          date    value
 #> 1  2020-01-01 13016224

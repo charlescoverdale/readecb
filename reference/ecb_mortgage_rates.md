@@ -1,7 +1,8 @@
 # Mortgage interest rates
 
-Returns the composite cost-of-borrowing indicator for house purchase
-loans in the euro area or a specific country.
+Returns the ECB's composite cost-of-borrowing indicator for house
+purchase: what households pay on new mortgages of every length of fix,
+weighted by a moving average of the amounts lent.
 
 ## Usage
 
@@ -13,16 +14,14 @@ ecb_mortgage_rates(country = "U2", from = NULL, to = NULL, cache = TRUE)
 
 - country:
 
-  Character. Country code: `"U2"` for the euro area aggregate (default),
-  or an ISO 2-letter code such as `"DE"`, `"FR"`, `"IT"`, `"ES"`.
+  Character vector of country codes: `"U2"` for the euro area (default),
+  or two-letter codes such as `"DE"`, `"FR"`, `"IT"`, `"ES"`.
 
-- from:
+- from, to:
 
-  Optional start date.
-
-- to:
-
-  Optional end date.
+  Optional first and last period: a year (`"2024"`), quarter
+  (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a
+  `Date`. Both ends are included.
 
 - cache:
 
@@ -34,7 +33,7 @@ A data frame with columns:
 
 - date:
 
-  Date.
+  Date. First day of the month.
 
 - country:
 
@@ -59,7 +58,7 @@ try({
   ecb_mortgage_rates(from = "2015-01")
 })
 #> ℹ Fetching mortgage rate data
-#> ✔ Fetching mortgage rate data [2.6s]
+#> ✔ Fetching mortgage rate data [1.6s]
 #> 
 #>           date country value
 #> 1   2015-01-01      U2  2.40

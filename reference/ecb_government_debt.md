@@ -1,8 +1,9 @@
 # Euro area government debt-to-GDP ratio
 
 Returns the annual general government consolidated gross debt as a
-percentage of GDP for the euro area, from the ECB's government finance
-statistics dataset (GFS).
+percentage of GDP at the end of each year, from the ECB's government
+finance statistics dataset (GFS). It covers the 21 countries that use
+the euro now over the whole period.
 
 ## Usage
 
@@ -12,13 +13,11 @@ ecb_government_debt(from = NULL, to = NULL, cache = TRUE)
 
 ## Arguments
 
-- from:
+- from, to:
 
-  Optional start date (year, e.g. `"2000"`).
-
-- to:
-
-  Optional end date.
+  Optional first and last period: a year (`"2024"`), quarter
+  (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a
+  `Date`. Both ends are included.
 
 - cache:
 
@@ -51,7 +50,7 @@ try({
   ecb_government_debt(from = "2000")
 })
 #> ℹ Fetching government debt-to-GDP ratio
-#> ✔ Fetching government debt-to-GDP ratio [2.1s]
+#> ✔ Fetching government debt-to-GDP ratio [2.2s]
 #> 
 #>          date   value
 #> 1  2000-01-01 69.1991

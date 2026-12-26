@@ -53,14 +53,14 @@
 <div class="section level2">
 <h2 id="what-is-the-ecb">What is the ECB?<a class="anchor" aria-label="anchor" href="#what-is-the-ecb"></a>
 </h2>
-<p>The European Central Bank is the central bank for the euro area. It sets monetary policy for the 21 countries that use the euro - most importantly, the key interest rates that determine the cost of borrowing across the eurozone. It also publishes a vast quantity of statistical data covering exchange rates, inflation, money supply, lending conditions, and government bond yields.</p>
-<p>All of this data is freely available through the ECB’s Statistical Data Warehouse. The problem is that accessing it programmatically requires knowledge of SDMX series keys - opaque strings like <code>FM/D.U2.EUR.4F.KR.MRR_RT.LEV</code> that encode dataflow, frequency, area, currency, and instrument dimensions. This package abstracts that away entirely.</p>
+<p>The European Central Bank is the central bank for the euro area. It sets monetary policy for the 21 countries that use the euro: most importantly, the key interest rates that determine the cost of borrowing across the eurozone. It also publishes statistics on exchange rates, inflation, money supply, lending conditions and government bond yields.</p>
+<p>All of this data is free on the ECB Data Portal. To read it from a script you need to know its series keys: strings like <code>FM/D.U2.EUR.4F.KR.MRR_RT.LEV</code> that encode the dataflow, frequency, area, currency and instrument. The functions in this package know the keys for you.</p>
 <hr>
 </div>
 <div class="section level2">
 <h2 id="how-is-readecb-different-from-the-ecb-package">How is readecb different from the <code>ecb</code> package?<a class="anchor" aria-label="anchor" href="#how-is-readecb-different-from-the-ecb-package"></a>
 </h2>
-<p>The existing <a href="https://cran.r-project.org/package=ecb" class="external-link"><code>ecb</code></a> package provides a general-purpose interface to the same ECB data, and works well if you already know the SDMX series key you need. <code>readecb</code> complements it by providing named convenience functions for the most commonly used datasets - so you can call <code><a href="reference/ecb_policy_rates.html">ecb_policy_rates()</a></code> or <code><a href="reference/ecb_hicp.html">ecb_hicp()</a></code> without needing to look up key structures. It also caches results locally and uses a lightweight dependency stack (httr2 + cli).</p>
+<p>The existing <a href="https://cran.r-project.org/package=ecb" class="external-link"><code>ecb</code></a> package is a general interface to the same data, and works well if you know the key you need. <code>readecb</code> has named functions for the series people use most, so you can call <code><a href="reference/ecb_policy_rates.html">ecb_policy_rates()</a></code> or <code><a href="reference/ecb_hicp.html">ecb_hicp()</a></code> without looking up a key. It also keeps downloads for a day, and needs only httr2 and cli.</p>
 <hr>
 </div>
 <div class="section level2">
@@ -70,8 +70,8 @@
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"readecb"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Or install the development version from GitHub</span></span>
-<span><span class="co"># install.packages("devtools")</span></span>
-<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"charlescoverdale/readecb"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="co"># install.packages("remotes")</span></span>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"charlescoverdale/readecb"</span><span class="op">)</span></span></code></pre></div>
 <hr>
 </div>
 <div class="section level2">
@@ -97,42 +97,42 @@
 <tr>
 <td>Interest rates</td>
 <td><code>ecb_euribor(tenor)</code></td>
-<td>EURIBOR interbank lending rates at 1M, 3M, 6M, or 12M tenors (monthly)</td>
+<td>EURIBOR at 1M, 3M, 6M, or 12M (monthly averages)</td>
 </tr>
 <tr>
 <td>Interest rates</td>
 <td><code><a href="reference/ecb_estr.html">ecb_estr()</a></code></td>
-<td>Euro short-term rate - the ECB’s benchmark overnight rate that replaced EONIA (daily)</td>
+<td>Euro short-term rate, the ECB’s benchmark overnight rate that replaced EONIA (daily, from October 2019)</td>
 </tr>
 <tr>
 <td>Interest rates</td>
 <td><code>ecb_mortgage_rates(country)</code></td>
-<td>Composite cost of borrowing for house purchase loans (monthly)</td>
+<td>Cost of borrowing for house purchase, by country (monthly)</td>
 </tr>
 <tr>
 <td>Interest rates</td>
 <td><code>ecb_lending_rates(country)</code></td>
-<td>Composite cost of borrowing for loans to non-financial corporations (monthly)</td>
+<td>Cost of borrowing for companies, by country (monthly)</td>
 </tr>
 <tr>
 <td>Prices</td>
 <td><code>ecb_hicp(country, measure)</code></td>
-<td>Harmonised Index of Consumer Prices - annual rate, index level, or monthly rate</td>
+<td>Harmonised Index of Consumer Prices: annual rate, index level, or monthly rate</td>
 </tr>
 <tr>
 <td>Exchange rates</td>
 <td><code>ecb_exchange_rate(currency, frequency)</code></td>
-<td>ECB reference exchange rates against the euro (monthly or daily)</td>
+<td>Exchange rates against the euro (daily, or monthly averages)</td>
 </tr>
 <tr>
 <td>Exchange rates</td>
 <td><code><a href="reference/list_exchange_rates.html">list_exchange_rates()</a></code></td>
-<td>Available currency codes (no download needed)</td>
+<td>Currency codes, and when each one ended (no download needed)</td>
 </tr>
 <tr>
 <td>Macro</td>
 <td><code><a href="reference/ecb_gdp.html">ecb_gdp()</a></code></td>
-<td>Quarterly euro area real GDP in EUR millions (chain-linked volumes)</td>
+<td>Quarterly euro area real GDP in EUR millions (chain-linked volumes, seasonally adjusted)</td>
 </tr>
 <tr>
 <td>Macro</td>
@@ -142,27 +142,27 @@
 <tr>
 <td>Macro</td>
 <td><code><a href="reference/ecb_government_debt.html">ecb_government_debt()</a></code></td>
-<td>Annual government debt-to-GDP ratio (%)</td>
+<td>Annual euro area government debt (% of GDP)</td>
 </tr>
 <tr>
 <td>Financial markets</td>
 <td><code>ecb_yield_curve(tenor)</code></td>
-<td>AAA-rated euro area government bond yields by maturity (daily)</td>
+<td>Spot yields on AAA-rated euro area government bonds, 3 months to 30 years (daily)</td>
 </tr>
 <tr>
 <td>Financial markets</td>
 <td><code>ecb_money_supply(aggregate)</code></td>
-<td>M1, M2, or M3 monetary aggregates in EUR millions (monthly)</td>
+<td>M1, M2, or M3 in EUR millions (monthly, not seasonally adjusted)</td>
 </tr>
 <tr>
 <td>Generic</td>
 <td><code>ecb_get(dataflow, key)</code></td>
-<td>Any ECB dataflow - for power users who know the series key</td>
+<td>Any ECB dataflow, by key</td>
 </tr>
 <tr>
 <td>Generic</td>
 <td><code><a href="reference/list_ecb_dataflows.html">list_ecb_dataflows()</a></code></td>
-<td>All available dataflows (~100)</td>
+<td>All available dataflows</td>
 </tr>
 <tr>
 <td>Cache</td>
@@ -171,7 +171,7 @@
 </tr>
 </tbody>
 </table>
-<p>All download functions accept <code>from</code> and <code>to</code> date parameters and <code>cache = TRUE</code> by default.</p>
+<p>Every download function takes <code>from</code> and <code>to</code>: a year (<code>"2024"</code>), quarter (<code>"2024-Q1"</code>), month (<code>"2024-03"</code>), day (<code>"2024-03-15"</code>) or <code>Date</code>.</p>
 <hr>
 </div>
 <div class="section level2">
@@ -180,100 +180,127 @@
 <div class="section level3">
 <h3 id="id_1-what-has-the-ecb-done-to-interest-rates-since-the-inflation-shock">1. What has the ECB done to interest rates since the inflation shock?<a class="anchor" aria-label="anchor" href="#id_1-what-has-the-ecb-done-to-interest-rates-since-the-inflation-shock"></a>
 </h3>
+<p>The rates come back for every day. Keep the days they changed:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/readecb/">readecb</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Returns daily data with one row per rate per day</span></span>
-<span><span class="va">rates</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ecb_policy_rates.html">ecb_policy_rates</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2022-01"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">rates</span><span class="op">)</span></span>
-<span><span class="co">#&gt;         date                     rate value</span></span>
-<span><span class="co">#&gt;   2022-01-03  Deposit facility rate  -0.50</span></span>
-<span><span class="co">#&gt;   2022-01-03  Main refinancing rate   0.00</span></span>
-<span><span class="co">#&gt;   2022-01-03  Marginal lending rate   0.25</span></span>
-<span><span class="co">#&gt;   2022-01-04  Deposit facility rate  -0.50</span></span>
-<span><span class="co">#&gt;   2022-01-04  Main refinancing rate   0.00</span></span>
-<span><span class="co">#&gt;   2022-01-04  Marginal lending rate   0.25</span></span></code></pre></div>
-<hr>
+<span><span class="va">rates</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ecb_policy_rates.html">ecb_policy_rates</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2022"</span><span class="op">)</span></span>
+<span><span class="va">deposit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">rates</span>, <span class="va">rate</span> <span class="op">==</span> <span class="st">"Deposit facility rate"</span><span class="op">)</span></span>
+<span><span class="va">changes</span> <span class="op">&lt;-</span> <span class="va">deposit</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">TRUE</span>, <span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">deposit</span><span class="op">$</span><span class="va">value</span><span class="op">)</span> <span class="op">!=</span> <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"date"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">changes</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="co">#&gt;        date value</span></span>
+<span><span class="co">#&gt;  2022-01-01 -0.50</span></span>
+<span><span class="co">#&gt;  2022-07-27  0.00</span></span>
+<span><span class="co">#&gt;  2022-09-14  0.75</span></span>
+<span><span class="co">#&gt;  2022-11-02  1.50</span></span>
+<span><span class="co">#&gt;  2022-12-21  2.00</span></span>
+<span><span class="co">#&gt;  2023-02-08  2.50</span></span>
+<span><span class="co">#&gt;  2023-03-22  3.00</span></span>
+<span><span class="co">#&gt;  2023-05-10  3.25</span></span>
+<span><span class="co">#&gt;  2023-06-21  3.50</span></span>
+<span><span class="co">#&gt;  2023-08-02  3.75</span></span>
+<span><span class="co">#&gt;  2023-09-20  4.00</span></span>
+<span><span class="co">#&gt;  2024-06-12  3.75</span></span>
+<span><span class="co">#&gt;  2024-09-18  3.50</span></span>
+<span><span class="co">#&gt;  2024-10-23  3.25</span></span>
+<span><span class="co">#&gt;  2024-12-18  3.00</span></span>
+<span><span class="co">#&gt;  2025-02-05  2.75</span></span>
+<span><span class="co">#&gt;  2025-03-12  2.50</span></span>
+<span><span class="co">#&gt;  2025-04-23  2.25</span></span>
+<span><span class="co">#&gt;  2025-06-11  2.00</span></span>
+<span><span class="co">#&gt;  2026-06-17  2.25</span></span>
+<span><span class="co">#&gt;  2026-09-16  2.50</span></span>
+<span><span class="co">#&gt;  2026-12-23  2.75</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="id_2-how-has-the-euro-moved-against-the-dollar">2. How has the euro moved against the dollar?<a class="anchor" aria-label="anchor" href="#id_2-how-has-the-euro-moved-against-the-dollar"></a>
 </h3>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fx</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ecb_exchange_rate.html">ecb_exchange_rate</a></span><span class="op">(</span><span class="st">"USD"</span>, from <span class="op">=</span> <span class="st">"2020-01"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">fx</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ecb_exchange_rate.html">ecb_exchange_rate</a></span><span class="op">(</span><span class="st">"USD"</span>, from <span class="op">=</span> <span class="st">"2020"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">fx</span><span class="op">)</span></span>
 <span><span class="co">#&gt;         date currency    value</span></span>
-<span><span class="co">#&gt;   2020-01-01      USD 1.121500</span></span>
-<span><span class="co">#&gt;   2020-02-01      USD 1.091400</span></span>
-<span><span class="co">#&gt;   ...</span></span>
+<span><span class="co">#&gt; 1 2020-01-01      USD 1.110036</span></span>
+<span><span class="co">#&gt; 2 2020-02-01      USD 1.090500</span></span>
+<span><span class="co">#&gt; 3 2020-03-01      USD 1.106341</span></span>
+<span><span class="co">#&gt; 4 2020-04-01      USD 1.086190</span></span>
+<span><span class="co">#&gt; 5 2020-05-01      USD 1.090185</span></span>
+<span><span class="co">#&gt; 6 2020-06-01      USD 1.125459</span></span>
 <span></span>
-<span><span class="co"># Compare multiple currencies</span></span>
-<span><span class="va">fx_multi</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ecb_exchange_rate.html">ecb_exchange_rate</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"USD"</span>, <span class="st">"GBP"</span>, <span class="st">"JPY"</span><span class="op">)</span>, from <span class="op">=</span> <span class="st">"2024-01"</span><span class="op">)</span></span></code></pre></div>
-<hr>
+<span><span class="co"># Several currencies at once</span></span>
+<span><span class="va">fx_multi</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ecb_exchange_rate.html">ecb_exchange_rate</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"USD"</span>, <span class="st">"GBP"</span>, <span class="st">"JPY"</span><span class="op">)</span>, from <span class="op">=</span> <span class="st">"2024"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="va">value</span> <span class="op">~</span> <span class="va">currency</span>, <span class="va">fx_multi</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>first <span class="op">=</span> <span class="va">x</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, latest <span class="op">=</span> <span class="va">x</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   currency value.first value.latest</span></span>
+<span><span class="co">#&gt; 1      GBP   0.8587309    0.8353171</span></span>
+<span><span class="co">#&gt; 2      JPY 159.4581818  175.9100000</span></span>
+<span><span class="co">#&gt; 3      USD   1.0905136    1.1063524</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="id_3-is-eurozone-inflation-back-to-2">3. Is eurozone inflation back to 2%?<a class="anchor" aria-label="anchor" href="#id_3-is-eurozone-inflation-back-to-2"></a>
 </h3>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Euro area aggregate (U2) by default</span></span>
-<span><span class="va">hicp</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ecb_hicp.html">ecb_hicp</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2020-01"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">hicp</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ecb_hicp.html">ecb_hicp</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2020"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">hicp</span>, <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="co">#&gt;         date country value</span></span>
-<span><span class="co">#&gt;   2026-07-01      U2   2.9</span></span>
-<span><span class="co">#&gt;   2026-08-01      U2   3.2</span></span>
-<span><span class="co">#&gt;   2026-09-01      U2   3.8</span></span>
+<span><span class="co">#&gt;          date country value</span></span>
+<span><span class="co">#&gt; 81 2026-09-01      U2   3.8</span></span>
+<span><span class="co">#&gt; 82 2026-10-01      U2   4.0</span></span>
+<span><span class="co">#&gt; 83 2026-11-01      U2   3.7</span></span>
 <span></span>
-<span><span class="co"># Compare across countries</span></span>
-<span><span class="va">hicp_countries</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ecb_hicp.html">ecb_hicp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"DE"</span>, <span class="st">"FR"</span>, <span class="st">"IT"</span>, <span class="st">"ES"</span><span class="op">)</span>, from <span class="op">=</span> <span class="st">"2024-01"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">hicp_countries</span><span class="op">)</span></span>
-<span><span class="co">#&gt;         date country value</span></span>
-<span><span class="co">#&gt;   2024-01-01      DE   3.0</span></span>
-<span><span class="co">#&gt;   2024-02-01      DE   2.7</span></span>
-<span><span class="co">#&gt;   2024-03-01      DE   2.4</span></span>
-<span><span class="co">#&gt;   2024-04-01      DE   2.4</span></span>
-<span><span class="co">#&gt;   2024-05-01      DE   2.8</span></span>
-<span><span class="co">#&gt;   2024-06-01      DE   2.6</span></span></code></pre></div>
-<hr>
+<span><span class="co"># Countries side by side</span></span>
+<span><span class="va">hicp_countries</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ecb_hicp.html">ecb_hicp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"DE"</span>, <span class="st">"FR"</span>, <span class="st">"IT"</span>, <span class="st">"ES"</span><span class="op">)</span>, from <span class="op">=</span> <span class="st">"2024"</span><span class="op">)</span></span>
+<span><span class="va">latest</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">hicp_countries</span>, <span class="va">date</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">date</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">latest</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="co">#&gt;        date country value</span></span>
+<span><span class="co">#&gt;  2026-11-01      DE   2.7</span></span>
+<span><span class="co">#&gt;  2026-11-01      ES   4.1</span></span>
+<span><span class="co">#&gt;  2026-11-01      FR   3.1</span></span>
+<span><span class="co">#&gt;  2026-11-01      IT   5.6</span></span></code></pre></div>
 </div>
 <div class="section level3">
-<h3 id="id_4-what-are-eurozone-mortgage-rates">4. What are eurozone mortgage rates?<a class="anchor" aria-label="anchor" href="#id_4-what-are-eurozone-mortgage-rates"></a>
+<h3 id="id_4-what-do-borrowers-pay">4. What do borrowers pay?<a class="anchor" aria-label="anchor" href="#id_4-what-do-borrowers-pay"></a>
 </h3>
+<p>These are the ECB’s cost-of-borrowing indicators, the figures in its monthly press release.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Euro area aggregate by default</span></span>
-<span><span class="va">mortgages</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ecb_mortgage_rates.html">ecb_mortgage_rates</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2020-01"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">mortgages</span><span class="op">)</span></span>
-<span><span class="co">#&gt;         date country value</span></span>
-<span><span class="co">#&gt;   2020-01-01      U2  1.43</span></span>
-<span><span class="co">#&gt;   2020-02-01      U2  1.41</span></span>
-<span><span class="co">#&gt;   2020-03-01      U2  1.39</span></span>
-<span><span class="co">#&gt;   2020-04-01      U2  1.44</span></span>
-<span><span class="co">#&gt;   2020-05-01      U2  1.42</span></span>
-<span><span class="co">#&gt;   2020-06-01      U2  1.42</span></span></code></pre></div>
-<hr>
+<code class="sourceCode R"><span><span class="va">mortgages</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ecb_mortgage_rates.html">ecb_mortgage_rates</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2020"</span><span class="op">)</span></span>
+<span><span class="va">companies</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ecb_lending_rates.html">ecb_lending_rates</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2020"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge</a></span><span class="op">(</span><span class="va">mortgages</span>, <span class="va">companies</span>, by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"date"</span>, <span class="st">"country"</span><span class="op">)</span>, suffixes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"_mortgage"</span>, <span class="st">"_company"</span><span class="op">)</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="co">#&gt;          date country value_mortgage value_company</span></span>
+<span><span class="co">#&gt; 80 2026-08-01      U2           3.60          3.77</span></span>
+<span><span class="co">#&gt; 81 2026-09-01      U2           3.62          3.90</span></span>
+<span><span class="co">#&gt; 82 2026-10-01      U2           3.71          3.91</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="id_5-what-is-the-10-year-government-bond-yield">5. What is the 10-year government bond yield?<a class="anchor" aria-label="anchor" href="#id_5-what-is-the-10-year-government-bond-yield"></a>
 </h3>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">yields</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ecb_yield_curve.html">ecb_yield_curve</a></span><span class="op">(</span><span class="st">"10Y"</span>, from <span class="op">=</span> <span class="st">"2024-01"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">yields</span><span class="op">)</span></span>
-<span><span class="co">#&gt;         date tenor value</span></span>
-<span><span class="co">#&gt;   2024-01-02   10Y  2.56</span></span>
-<span><span class="co">#&gt;   2024-01-03   10Y  2.59</span></span>
-<span><span class="co">#&gt;   2024-01-04   10Y  2.60</span></span>
-<span><span class="co">#&gt;   2024-01-05   10Y  2.59</span></span>
-<span><span class="co">#&gt;   2024-01-08   10Y  2.55</span></span>
-<span><span class="co">#&gt;   2024-01-09   10Y  2.54</span></span></code></pre></div>
-<hr>
+<code class="sourceCode R"><span><span class="va">yields</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ecb_yield_curve.html">ecb_yield_curve</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2Y"</span>, <span class="st">"10Y"</span><span class="op">)</span>, from <span class="op">=</span> <span class="st">"2024"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">yields</span>, <span class="va">date</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">date</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;            date tenor    value</span></span>
+<span><span class="co">#&gt; 761  2026-12-23    2Y 3.026665</span></span>
+<span><span class="co">#&gt; 1522 2026-12-23   10Y 3.295330</span></span></code></pre></div>
+<p>These are zero-coupon spot rates from the ECB’s fitted curve for bonds rated AAA. A quoted yield to maturity is slightly different.</p>
 </div>
 <div class="section level3">
 <h3 id="id_6-access-any-ecb-dataset-directly">6. Access any ECB dataset directly<a class="anchor" aria-label="anchor" href="#id_6-access-any-ecb-dataset-directly"></a>
 </h3>
-<p>The named functions above cover the most popular datasets, but the ECB publishes over 100 dataflows. If you need something more niche - such as payment statistics, securities issuance, or bank lending surveys - you can use <code><a href="reference/ecb_get.html">ecb_get()</a></code> with the dataflow name and SDMX series key. Use <code><a href="reference/list_ecb_dataflows.html">list_ecb_dataflows()</a></code> to browse what’s available.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">df</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ecb_get.html">ecb_get</a></span><span class="op">(</span><span class="st">"EXR"</span>, <span class="st">"M.USD.EUR.SP00.A"</span>, from <span class="op">=</span> <span class="st">"2024-01"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">flows</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/list_ecb_dataflows.html">list_ecb_dataflows</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">flows</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">flows</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/list_ecb_dataflows.html">list_ecb_dataflows</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">flows</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 106</span></span>
+<span><span class="va">flows</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"lending|interest"</span>, <span class="va">flows</span><span class="op">$</span><span class="va">name</span>, ignore.case <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="co">#&gt;    dataflow_id                           name</span></span>
+<span><span class="co">#&gt; 4          BLS Bank Lending Survey Statistics</span></span>
+<span><span class="co">#&gt; 43         IRS       Interest rate statistics</span></span>
+<span><span class="co">#&gt; 48         MIR   MFI Interest Rate Statistics</span></span>
+<span><span class="co">#&gt; 81         RIR          Retail Interest Rates</span></span></code></pre></div>
+<p><code><a href="reference/ecb_get.html">ecb_get()</a></code> fetches any of them by dataflow and key. The page of each series at <a href="https://data.ecb.europa.eu" class="external-link">data.ecb.europa.eu</a> shows its key.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># M3, seasonally adjusted</span></span>
+<span><span class="va">m3</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ecb_get.html">ecb_get</a></span><span class="op">(</span><span class="st">"BSI"</span>, <span class="st">"M.U2.Y.V.M30.X.1.U2.2300.Z01.E"</span>, from <span class="op">=</span> <span class="st">"2024"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">m3</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"KEY"</span>, <span class="st">"TIME_PERIOD"</span>, <span class="st">"OBS_VALUE"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                                   KEY TIME_PERIOD OBS_VALUE</span></span>
+<span><span class="co">#&gt; 32 BSI.M.U2.Y.V.M30.X.1.U2.2300.Z01.E  2026-08-01  17661800</span></span>
+<span><span class="co">#&gt; 33 BSI.M.U2.Y.V.M30.X.1.U2.2300.Z01.E  2026-09-01  17717521</span></span>
+<span><span class="co">#&gt; 34 BSI.M.U2.Y.V.M30.X.1.U2.2300.Z01.E  2026-10-01  17764067</span></span></code></pre></div>
 <hr>
 </div>
 </div>

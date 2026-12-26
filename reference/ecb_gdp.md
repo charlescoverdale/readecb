@@ -1,7 +1,9 @@
 # Euro area GDP
 
 Returns quarterly real GDP for the euro area from the ECB's national
-accounts dataset (MNA).
+accounts dataset (MNA). The figures are adjusted for seasons and working
+days, and cover the 21 countries that use the euro now over the whole
+period.
 
 ## Usage
 
@@ -11,13 +13,11 @@ ecb_gdp(from = NULL, to = NULL, cache = TRUE)
 
 ## Arguments
 
-- from:
+- from, to:
 
-  Optional start date.
-
-- to:
-
-  Optional end date.
+  Optional first and last period: a year (`"2024"`), quarter
+  (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a
+  `Date`. Both ends are included.
 
 - cache:
 
@@ -33,7 +33,8 @@ A data frame with columns:
 
 - value:
 
-  Numeric. GDP in millions of euros (chain-linked volumes).
+  Numeric. GDP in the quarter in millions of euros (chain-linked
+  volumes). It is not at an annual rate.
 
 ## See also
 
@@ -50,7 +51,7 @@ try({
   ecb_gdp(from = "2020")
 })
 #> ℹ Fetching euro area GDP
-#> ✔ Fetching euro area GDP [3.5s]
+#> ✔ Fetching euro area GDP [418ms]
 #> 
 #>          date   value
 #> 1  2020-01-01 3018598

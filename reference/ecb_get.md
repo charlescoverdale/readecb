@@ -1,8 +1,11 @@
 # Fetch any ECB dataflow
 
-A generic fetcher for direct access to any of the ECB's dataflows. Use
+Fetches any of the ECB's data by dataflow and key.
 [`list_ecb_dataflows()`](https://charlescoverdale.github.io/readecb/reference/list_ecb_dataflows.md)
-to discover available dataflows.
+lists the dataflows. The key has one code for each dimension, separated
+by dots. Leave a dimension empty for all its values, and join several
+with `+`. The key of every series is on its page at
+<https://data.ecb.europa.eu>.
 
 ## Usage
 
@@ -20,13 +23,11 @@ ecb_get(dataflow, key, from = NULL, to = NULL, cache = TRUE)
 
   Character. The SDMX dimension key (e.g. `"M.USD.EUR.SP00.A"`).
 
-- from:
+- from, to:
 
-  Optional start date.
-
-- to:
-
-  Optional end date.
+  Optional first and last period: a year (`"2024"`), quarter
+  (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a
+  `Date`. Both ends are included.
 
 - cache:
 
@@ -34,8 +35,9 @@ ecb_get(dataflow, key, from = NULL, to = NULL, cache = TRUE)
 
 ## Value
 
-A data frame. Columns vary by dataflow but always include `TIME_PERIOD`
-and `OBS_VALUE`.
+A data frame with one row per observation. `TIME_PERIOD` is the first
+day of each period, as a `Date`, and `OBS_VALUE` is numeric. The other
+columns are the dimensions of the dataflow, as text.
 
 ## See also
 
@@ -54,7 +56,7 @@ try({
   ecb_get("EXR", "M.USD.EUR.SP00.A", from = "2024-01")
 })
 #> ℹ Fetching EXR data
-#> ✔ Fetching EXR data [7ms]
+#> ✔ Fetching EXR data [9ms]
 #> 
 #>                     KEY FREQ CURRENCY CURRENCY_DENOM EXR_TYPE EXR_SUFFIX
 #> 1  EXR.M.USD.EUR.SP00.A    M      USD            EUR     SP00          A

@@ -1,7 +1,9 @@
 # Euro area unemployment rate
 
 Returns the monthly harmonised unemployment rate for the euro area from
-the ECB's labour force statistics dataset (LFSI).
+the ECB's labour force statistics dataset (LFSI). It is the share of the
+labour force aged 15 to 74, seasonally adjusted, for the 21 countries
+that use the euro now over the whole period.
 
 ## Usage
 
@@ -11,13 +13,11 @@ ecb_unemployment(from = NULL, to = NULL, cache = TRUE)
 
 ## Arguments
 
-- from:
+- from, to:
 
-  Optional start date.
-
-- to:
-
-  Optional end date.
+  Optional first and last period: a year (`"2024"`), quarter
+  (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a
+  `Date`. Both ends are included.
 
 - cache:
 
@@ -29,7 +29,7 @@ A data frame with columns:
 
 - date:
 
-  Date.
+  Date. First day of the month.
 
 - value:
 
@@ -50,7 +50,7 @@ try({
   ecb_unemployment(from = "2020-01")
 })
 #> ℹ Fetching euro area unemployment rate
-#> ✔ Fetching euro area unemployment rate [2.8s]
+#> ✔ Fetching euro area unemployment rate [1.4s]
 #> 
 #>          date value
 #> 1  2020-01-01   7.4
