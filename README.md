@@ -20,30 +20,22 @@ MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/
 Download interest rates, the cost of borrowing, inflation, bond yields
 and exchange rates from the European Central Bank (ECB) into R.
 
-## Twenty-one countries share one interest rate. They do not share its effects.
+## About the data
 
-On 1 January 2026 Bulgaria became the 21st country of the euro area. The
-ECB sets interest rates for all of them at once, and aims for inflation
-of 2 per cent across the whole area. What a family in Riga pays for a
-mortgage, or how fast prices rise in Rome, is another matter.
+The ECB sets interest rates for the 21 countries that use the euro, and
+aims for inflation of 2 per cent across the area. It publishes
+statistics on all of them, free, on its [Data
+Portal](https://data.ecb.europa.eu).
 
-The ECB publishes the figures to follow all of this, free, on its [Data
-Portal](https://data.ecb.europa.eu). A few things make them hard to use:
+Every series on the portal has a long key. The rate that companies pay
+to borrow is `MIR.M.U2.B.A2I.AM.R.A.2240.EUR.N`, for example. `readecb`
+has functions for the most used series, so that you don’t need the keys.
+Each one checks that the reply is the series you asked for, saves a
+copy, and returns a data frame. The help pages give the ECB’s own name
+for each series, with a link.
 
-- **Every series has a key.** What companies pay to borrow is
-  `MIR.M.U2.B.A2I.AM.R.A.2240.EUR.N`. A few letters away,
-  `MIR.M.U2.B.A2B.F.R.A.2250.EUR.N` is what households pay on consumer
-  loans at a variable rate, or fixed for up to a year: 7.15 per cent in
-  October 2026, not 3.91. This package mixed up those two up to and
-  including version 0.1.5
-- **Series move.** Inflation went to a new dataset in 2026. The old one
-  still answers, but it stops in December 2025
-- **The euro area grows.** Some figures cover the countries that used
-  the euro at the time, and others the same countries in every year
-
-`readecb` knows the keys of the most used series. It checks that the
-reply is the series you asked for, saves it, and returns a data frame.
-Each help page gives the ECB’s own name for the series, with a link.
+Up to and including version 0.1.5, `ecb_lending_rates()` returned the
+rate on consumer loans instead of the rate for companies.
 
 ## How is this different from what already exists?
 
@@ -96,16 +88,12 @@ next step.
 library(readecb)
 
 inflation <- ecb_hicp(from = "2019", to = "2026-11")
-
-par(mar = c(2.5, 4, 2.5, 1), las = 1, bty = "l")
-plot(inflation$date, inflation$value, type = "l", lwd = 2, col = "#1f4e79",
-     ylim = c(-2, 12), yaxs = "i", xlab = "", ylab = "Per cent")
-abline(h = 2, lty = 2, col = "#c0504d")
-text(as.Date("2019-01-01"), 2, "Target", pos = 3, offset = 0.3, col = "#c0504d")
-title("Annual inflation in the euro area", adj = 0, font.main = 1)
 ```
 
 <img src="man/figures/README-inflation-1.png" alt="Line chart of annual inflation in the euro area from January 2019 to November 2026, with the ECB's target of 2 per cent"  />
+
+<sub>The code for the charts on this page is in
+[README.Rmd](https://github.com/charlescoverdale/readecb/blob/main/README.Rmd).</sub>
 
 It was, and then it left again. Inflation peaked at 10.6 per cent in
 October 2022, fell to 1.7 by January 2026, and was 3.7 in November 2026.
@@ -143,15 +131,6 @@ policy    <- ecb_policy_rates(from = "2019", to = "2026-10")
 deposit   <- policy[policy$rate == "Deposit facility rate", ]
 mortgages <- ecb_mortgage_rates(from = "2019", to = "2026-10")
 companies <- ecb_lending_rates(from = "2019", to = "2026-10")
-
-par(mar = c(2.5, 4, 2.5, 1), las = 1, bty = "l")
-plot(deposit$date, deposit$value, type = "s", lwd = 2, col = "grey40",
-     ylim = c(-1, 7), yaxs = "i", xlab = "", ylab = "Per cent a year")
-lines(mortgages$date, mortgages$value, lwd = 2, col = "#c0504d")
-lines(companies$date, companies$value, lwd = 2, col = "#1f4e79")
-legend("topleft", c("Companies, new loans", "Households, new mortgages", "ECB deposit rate"),
-       lwd = 2, col = c("#1f4e79", "#c0504d", "grey40"), bty = "n")
-title("The ECB's rate and what borrowers pay", adj = 0, font.main = 1)
 ```
 
 <img src="man/figures/README-borrowing-1.png" alt="Line chart of the ECB's deposit rate and the cost of borrowing for home buyers and companies in the euro area, from January 2019 to October 2026"  />
@@ -166,12 +145,6 @@ companies went from 1.43 to 5.28, and new mortgages only from 1.33 to
 ``` r
 homes <- ecb_mortgage_rates(euro_area, from = "2026-10", to = "2026-10")
 homes <- homes[order(homes$value), ]
-
-par(mar = c(4, 3, 2.5, 2), las = 1)
-bars <- barplot(homes$value, names.arg = homes$country, horiz = TRUE, border = NA,
-                col = "#1f4e79", xlim = c(0, 5), xlab = "Per cent a year", cex.names = 0.8)
-text(homes$value, bars, formatC(homes$value, format = "f", digits = 2), pos = 4, cex = 0.8, xpd = TRUE)
-title("Average rate on new mortgages, October 2026", adj = 0, font.main = 1)
 ```
 
 <img src="man/figures/README-countries-1.png" alt="Bar chart of the average rate on new mortgages in the 21 countries of the euro area in October 2026"  />
