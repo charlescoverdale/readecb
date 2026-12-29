@@ -35,27 +35,57 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="readecb-development-version">readecb (development version)<a class="anchor" aria-label="anchor" href="#readecb-development-version"></a></h2>
 <div class="section level3">
-<h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
-<ul><li><p><code><a href="../reference/ecb_lending_rates.html">ecb_lending_rates()</a></code> returned the wrong series. It gave the rate on consumer loans to households, not what companies pay: 7.15% for October 2026, where the ECB’s figure for companies is 3.91%. It now returns the ECB’s cost-of-borrowing indicator for corporations, as its help always said. Results from earlier versions need to be replaced.</p></li>
-<li><p><code><a href="../reference/list_ecb_dataflows.html">list_ecb_dataflows()</a></code> gave <code>NA</code> for every name, because the ECB now writes them in another form. Each name is now read from inside its own dataflow.</p></li>
-<li><p><code><a href="../reference/ecb_get.html">ecb_get()</a></code> changed some of the ECB’s codes. The code <code>000000</code> became <code>0</code>, and a column holding only <code>F</code> became <code>FALSE</code>. All columns are now text apart from the date and the value.</p></li>
-<li><p><code><a href="../reference/ecb_get.html">ecb_get()</a></code> returned <code>NA</code> as the date of weekly and half-yearly series. They now have the first day of the week or half-year, and a period that cannot be read gives a warning.</p></li>
-<li><p><code><a href="../reference/ecb_mortgage_rates.html">ecb_mortgage_rates()</a></code> and <code><a href="../reference/ecb_lending_rates.html">ecb_lending_rates()</a></code> take several countries, in upper or lower case, as <code><a href="../reference/ecb_hicp.html">ecb_hicp()</a></code> does.</p></li>
-<li><p>If the ECB has nothing for one of several countries, currencies or maturities, there is now a warning that names it. Before, it was left out of the result in silence.</p></li>
-<li><p>A period with no data in it stopped with “Can’t retrieve empty body”. The error now names the series and the dates. When the ECB refuses a key, the error passes on its reason.</p></li>
-<li><p><code>from</code> and <code>to</code> are checked. A date such as <code>"01/02/2024"</code> used to go to the ECB as it was.</p></li>
-<li><p>Two different requests could share a cache file, so that one returned the other’s data. Each request now has its own. An interrupted or failed download no longer leaves a damaged file in the cache.</p></li>
-<li><p>The first 30 requests of a session went out at once, which could make the ECB block the connection for a while. There are now at most five at once, then one every two seconds. This needs httr2 1.2.2.</p></li>
-<li><p><code>ecb_euribor("2M")</code> stopped with an error about plurals. It now lists the maturities.</p></li>
-<li><p><code><a href="../reference/clear_cache.html">clear_cache()</a></code> deletes only files that readecb downloaded. If you had pointed <code>options(readecb.cache_dir = )</code> at a folder that held your own work, it deleted everything in it, including subfolders. The default cache folder was never affected. The package’s tests no longer clear your own cache.</p></li>
-<li><p>Requests to the ECB Data Portal now time out instead of hanging. httr2 sets no transfer timeout, so a server that accepted the connection and then stalled froze the R session indefinitely: on 2026-11-17 an <code><a href="../reference/ecb_euribor.html">ecb_euribor()</a></code> request hung for over 10 minutes. Every request now gives up if the connection takes more than 20 seconds to open or the transfer stalls for 60 seconds, and reports the usual “Failed to connect to the ECB Data Portal API” error. Slow but progressing downloads still finish. Set <code>options(readecb.timeout = &lt;seconds&gt;)</code> for a hard cap on the whole request. This affected every data function and <code><a href="../reference/list_ecb_dataflows.html">list_ecb_dataflows()</a></code>.</p></li>
+<h3 id="cut-to-twelve-functions-development-version">Cut to twelve functions<a class="anchor" aria-label="anchor" href="#cut-to-twelve-functions-development-version"></a></h3>
+<p>The package had 16 functions. Three of the four that went passed on figures that Eurostat makes and the ECB repeats, and one was a list that is now a help page. What stays has one table of series keys and one way to download, so that it is quick to repair when the ECB moves a series.</p>
+<table class="table"><colgroup><col width="50%"><col width="50%"></colgroup><thead><tr><th>Removed</th>
+<th>Use instead</th>
+</tr></thead><tbody><tr><td><code>ecb_gdp()</code></td>
+<td>
+<code>ecb_get("MNA", "Q.Y.I10.W2.S1.S1.B.B1GQ._Z._Z._Z.EUR.LR.N")</code>, or Eurostat’s table <code>namq_10_gdp</code>
+</td>
+</tr><tr><td><code>ecb_unemployment()</code></td>
+<td>
+<code>ecb_get("LFSI", "M.I10.S.UNEHRT.TOTAL0.15_74.T")</code>, or Eurostat’s table <code>une_rt_m</code>
+</td>
+</tr><tr><td><code>ecb_government_debt()</code></td>
+<td>
+<code>ecb_get("GFS", "A.N.I10.W0.S13.S1.C.L.LE.GD.T._Z.XDC_R_B1GQ._T.F.V.N._T")</code>, or Eurostat’s table <code>gov_10dd_edpt1</code>
+</td>
+</tr><tr><td><code>list_exchange_rates()</code></td>
+<td>
+<code><a href="../reference/ecb_exchange_rate.html">?ecb_exchange_rate</a></code> lists the currencies, and the last month of those that have ended</td>
+</tr></tbody></table><p>The dates are in the column <code>TIME_PERIOD</code> and the figures in <code>OBS_VALUE</code>. <code>I10</code> is the ECB’s code for the 21 countries that use the euro now, in every year.</p>
+</div>
+<div class="section level3">
+<h3 id="if-you-used-a-removed-function-development-version">If you used a removed function<a class="anchor" aria-label="anchor" href="#if-you-used-a-removed-function-development-version"></a></h3>
+<ul><li>
+<code>list_exchange_rates()</code> in version 0.1.5 left out 12 currencies that have ended, such as the Greek drachma and the Lithuanian litas, and <code><a href="../reference/ecb_exchange_rate.html">ecb_exchange_rate()</a></code> refused them.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="other-changes-development-version">Other changes<a class="anchor" aria-label="anchor" href="#other-changes-development-version"></a></h3>
-<ul><li><p><code><a href="../reference/list_exchange_rates.html">list_exchange_rates()</a></code> includes the 12 currencies it left out that the ECB still has history for, such as the Greek drachma and the Lithuanian litas, and <code><a href="../reference/ecb_exchange_rate.html">ecb_exchange_rate()</a></code> returns them. A new column, <code>last</code>, gives the last month of each currency that has ended.</p></li>
+<h3 id="corrections-results-change-development-version">Corrections: results change<a class="anchor" aria-label="anchor" href="#corrections-results-change-development-version"></a></h3>
+<p>Results from version 0.1.5 that use any of these should be run again.</p>
+<ul><li><p><strong><code><a href="../reference/ecb_lending_rates.html">ecb_lending_rates()</a></code> returned the wrong series.</strong> It gave the rate on consumer loans to households that are fixed for up to a year, not what companies pay: 7.15 per cent for October 2026, where the ECB’s figure for companies is 3.91. It now returns the ECB’s cost of borrowing for corporations, as its help always said.</p></li>
+<li><p><code><a href="../reference/list_ecb_dataflows.html">list_ecb_dataflows()</a></code> gave <code>NA</code> for every name.</p></li>
+<li><p><code><a href="../reference/ecb_get.html">ecb_get()</a></code> changed some of the ECB’s codes. The code <code>000000</code> became <code>0</code>, and a column holding only <code>F</code> became <code>FALSE</code>. All columns are now text apart from the date and the figure.</p></li>
+<li><p><code><a href="../reference/ecb_get.html">ecb_get()</a></code> returned <code>NA</code> as the date of weekly and half-yearly series. They now have the first day of the week or half-year.</p></li>
+<li><p><code><a href="../reference/ecb_hicp.html">ecb_hicp()</a></code> returned rows without a figure for the years before a country’s index starts: 71 for the euro area, from January 1991 to November 1996. They are gone.</p></li>
+<li><p><code>ecb_hicp(measure = "monthly_rate")</code> left out the first month asked for, so a request for one month returned an empty table. It now looks at the month before.</p></li>
 <li><p><code><a href="../reference/ecb_euribor.html">ecb_euribor()</a></code> and <code><a href="../reference/ecb_yield_curve.html">ecb_yield_curve()</a></code> return maturities from short to long. They used to be in alphabetical order, with <code>"10Y"</code> before <code>"2Y"</code>.</p></li>
-<li><p>The help pages now say which series are seasonally adjusted, which cover the current members of the euro area throughout, and that the yield curve is made of zero-coupon spot rates.</p></li>
-<li><p>The examples in the README are now the output of running them. Several of the figures printed there before were wrong.</p></li>
+<li><p>A request with nothing in its range returns an empty table with a warning. It used to stop with “Can’t retrieve empty body”.</p></li>
+</ul></div>
+<div class="section level3">
+<h3 id="fixes-development-version">Fixes<a class="anchor" aria-label="anchor" href="#fixes-development-version"></a></h3>
+<ul><li><p>When the ECB’s website is down or has changed, functions that download use the saved copy with a warning that gives its date. If there is none, they stop with one message that says what failed and where. A failed download no longer leaves a damaged file behind.</p></li>
+<li><p>Every reply is checked before it is saved: its layout, dates and figures, and that every series in it was asked for.</p></li>
+<li><p>The help page of each function gives the ECB’s own name for the series, a link to it, and which countries the euro area figure covers.</p></li>
+<li><p>If the ECB has nothing for one of several countries, currencies or maturities, there is a warning that names it. It used to be left out without a word.</p></li>
+<li><p>Every wrong argument stops at once with its name and what is allowed. A date such as <code>"01/02/2024"</code> used to go to the ECB as it was, and <code>ecb_euribor("2M")</code> stopped with an error about plurals.</p></li>
+<li><p><code><a href="../reference/ecb_mortgage_rates.html">ecb_mortgage_rates()</a></code> and <code><a href="../reference/ecb_lending_rates.html">ecb_lending_rates()</a></code> take several countries, in upper or lower case, as <code><a href="../reference/ecb_hicp.html">ecb_hicp()</a></code> does.</p></li>
+<li><p>When the ECB refuses a key, the error passes on its reason.</p></li>
+<li><p>Two different requests could share a saved file, so that one returned the data of the other.</p></li>
+<li><p>Requests no longer hang for ever when the ECB stops answering, and are spaced out: five at once at most, and then one every two seconds. The first 30 used to go out at once, which could make the ECB block the connection for a while.</p></li>
+<li><p><code><a href="../reference/clear_cache.html">clear_cache()</a></code> deletes only files that readecb saved. If <code>options(readecb.cache_dir = )</code> pointed at a folder with your own work in it, it deleted everything there. The usual folder was never affected.</p></li>
+<li><p>readecb now needs httr2 1.2.2 or later, and rlang, which its error messages always used.</p></li>
 </ul></div>
 </div>
     <div class="section level2">
@@ -68,7 +98,7 @@
 </div>
 <div class="section level3">
 <h3 id="euro-area-aggregates-use-the-member-composition-0-1-5">Euro area aggregates use the 21-member composition<a class="anchor" aria-label="anchor" href="#euro-area-aggregates-use-the-member-composition-0-1-5"></a></h3>
-<p><code><a href="../reference/ecb_gdp.html">ecb_gdp()</a></code>, <code><a href="../reference/ecb_government_debt.html">ecb_government_debt()</a></code> and <code><a href="../reference/ecb_unemployment.html">ecb_unemployment()</a></code> requested the euro area 20 aggregate (<code>I9</code>), which the ECB stopped extending after Bulgaria’s accession: <code><a href="../reference/ecb_gdp.html">ecb_gdp()</a></code> ended at 2026 Q1 while Q2 and Q3 were published. They now request the current composition (<code>I10</code>), which is back-calculated over the full history.</p>
+<p><code>ecb_gdp()</code>, <code>ecb_government_debt()</code> and <code>ecb_unemployment()</code> requested the euro area 20 aggregate (<code>I9</code>), which the ECB stopped extending after Bulgaria’s accession: <code>ecb_gdp()</code> ended at 2026 Q1 while Q2 and Q3 were published. They now request the current composition (<code>I10</code>), which is back-calculated over the full history.</p>
 </div>
 <div class="section level3">
 <h3 id="cached-data-now-expires-0-1-5">Cached data now expires<a class="anchor" aria-label="anchor" href="#cached-data-now-expires-0-1-5"></a></h3>
@@ -104,7 +134,7 @@
 <ul><li>
 <code>ecb_fetch()</code> now checks for empty API responses and throws an informative error instead of returning a malformed data frame.</li>
 <li>
-<code><a href="../reference/ecb_exchange_rate.html">ecb_exchange_rate()</a></code> now validates currency codes upfront, with a helpful error pointing to <code><a href="../reference/list_exchange_rates.html">list_exchange_rates()</a></code>.</li>
+<code><a href="../reference/ecb_exchange_rate.html">ecb_exchange_rate()</a></code> now validates currency codes upfront, with a helpful error pointing to <code>list_exchange_rates()</code>.</li>
 <li>
 <code><a href="../reference/ecb_hicp.html">ecb_hicp()</a></code> now validates the <code>country</code> argument is a non-empty character vector.</li>
 </ul></div>
@@ -128,17 +158,17 @@
 <li>
 <code><a href="../reference/ecb_hicp.html">ecb_hicp()</a></code> for harmonised consumer price inflation.</li>
 <li>
-<code><a href="../reference/ecb_exchange_rate.html">ecb_exchange_rate()</a></code> and <code><a href="../reference/list_exchange_rates.html">list_exchange_rates()</a></code> for euro reference exchange rates.</li>
+<code><a href="../reference/ecb_exchange_rate.html">ecb_exchange_rate()</a></code> and <code>list_exchange_rates()</code> for euro reference exchange rates.</li>
 <li>
 <code><a href="../reference/ecb_yield_curve.html">ecb_yield_curve()</a></code> for euro area government bond yields.</li>
 <li>
 <code><a href="../reference/ecb_money_supply.html">ecb_money_supply()</a></code> for M1, M2, M3 monetary aggregates.</li>
 <li>
-<code><a href="../reference/ecb_gdp.html">ecb_gdp()</a></code> for quarterly euro area real GDP.</li>
+<code>ecb_gdp()</code> for quarterly euro area real GDP.</li>
 <li>
-<code><a href="../reference/ecb_unemployment.html">ecb_unemployment()</a></code> for the monthly euro area unemployment rate.</li>
+<code>ecb_unemployment()</code> for the monthly euro area unemployment rate.</li>
 <li>
-<code><a href="../reference/ecb_government_debt.html">ecb_government_debt()</a></code> for the annual government debt-to-GDP ratio.</li>
+<code>ecb_government_debt()</code> for the annual government debt-to-GDP ratio.</li>
 <li>
 <code><a href="../reference/ecb_get.html">ecb_get()</a></code> and <code><a href="../reference/list_ecb_dataflows.html">list_ecb_dataflows()</a></code> for direct access to any ECB dataflow.</li>
 <li>

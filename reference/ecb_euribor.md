@@ -1,9 +1,10 @@
-# EURIBOR interbank lending rates
+# Euribor, by month
 
-Returns the monthly average of EURIBOR (Euro Interbank Offered Rate) at
-one or more tenors. EURIBOR is the benchmark rate at which euro area
-banks lend to each other, and a reference rate for mortgages, loans and
-derivatives.
+What banks pay to borrow euro without security for one to twelve months,
+from other banks and large lenders: the average of each month, since
+January 1994. Euribor itself was first published on 30 December 1998,
+and the ECB does not say in these series where the figures before that
+come from.
 
 ## Usage
 
@@ -15,196 +16,129 @@ ecb_euribor(tenor = "3M", from = NULL, to = NULL, cache = TRUE)
 
 - tenor:
 
-  One or more of `"1M"` (1 month), `"3M"` (default), `"6M"`, or `"12M"`.
+  One or more of `"1M"`, `"3M"` (the default), `"6M"` and `"12M"`.
 
 - from, to:
 
-  Optional first and last period: a year (`"2024"`), quarter
-  (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a
-  `Date`. Both ends are included.
+  First and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month
+  (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are
+  included. The default, `NULL`, is everything there is.
 
 - cache:
 
-  Logical. Use cached data if available (default `TRUE`).
+  Use a copy saved in the last 24 hours, if there is one? `FALSE`
+  downloads again and saves nothing.
 
 ## Value
 
-A data frame with columns:
+A data frame with the columns `date` (the first day of the month),
+`tenor` and `value`, in per cent a year.
 
-- date:
+## Details
 
-  Date. First day of the month.
+Euribor belongs to the European Money Markets Institute, and the ECB
+gets it from a commercial supplier, Refinitiv. The ECB's permission to
+use its own statistics freely does not cover it.
 
-- tenor:
+The ECB's own names for these series:
 
-  Character. EURIBOR maturity.
+- [FM.M.U2.EUR.RT.MM.EURIBOR1MD\_.HSTA](https://data.ecb.europa.eu/data/datasets/FM/FM.M.U2.EUR.RT.MM.EURIBOR1MD_.HSTA):
+  "Euribor 1-month - Historical close, average of observations through
+  period"
 
-- value:
+- [FM.M.U2.EUR.RT.MM.EURIBOR3MD\_.HSTA](https://data.ecb.europa.eu/data/datasets/FM/FM.M.U2.EUR.RT.MM.EURIBOR3MD_.HSTA):
+  "Euribor 3-month - Historical close, average of observations through
+  period"
 
-  Numeric. Rate in percent per annum.
+- [FM.M.U2.EUR.RT.MM.EURIBOR6MD\_.HSTA](https://data.ecb.europa.eu/data/datasets/FM/FM.M.U2.EUR.RT.MM.EURIBOR6MD_.HSTA):
+  "Euribor 6-month - Historical close, average of observations through
+  period"
 
-## See also
+- [FM.M.U2.EUR.RT.MM.EURIBOR1YD\_.HSTA](https://data.ecb.europa.eu/data/datasets/FM/FM.M.U2.EUR.RT.MM.EURIBOR1YD_.HSTA):
+  "Euribor 1-year - Historical close, average of observations through
+  period"
 
-Other interest rates:
-[`ecb_estr()`](https://charlescoverdale.github.io/readecb/reference/ecb_estr.md),
-[`ecb_policy_rates()`](https://charlescoverdale.github.io/readecb/reference/ecb_policy_rates.md)
+It labels the area "Euro area (changing composition)". There is one rate
+for the whole market, and none for single countries.
 
 ## Examples
 
 ``` r
 # \donttest{
 op <- options(readecb.cache_dir = tempdir())
-try({
-  ecb_euribor("3M", from = "2022-01")
-  ecb_euribor(c("1M", "3M", "6M", "12M"), from = "2024-01")
-})
-#> ℹ Fetching EURIBOR data
-#> ✔ Fetching EURIBOR data [348ms]
-#> 
-#> ℹ Fetching EURIBOR data
-#> ✔ Fetching EURIBOR data [451ms]
-#> 
-#>           date tenor    value
-#> 1   2024-01-01    1M 3.869000
-#> 2   2024-02-01    1M 3.868476
-#> 3   2024-03-01    1M 3.852950
-#> 4   2024-04-01    1M 3.852524
-#> 5   2024-05-01    1M 3.815909
-#> 6   2024-06-01    1M 3.634700
-#> 7   2024-07-01    1M 3.617522
-#> 8   2024-08-01    1M 3.596727
-#> 9   2024-09-01    1M 3.438095
-#> 10  2024-10-01    1M 3.205478
-#> 11  2024-11-01    1M 3.066429
-#> 12  2024-12-01    1M 2.890050
-#> 13  2025-01-01    1M 2.791864
-#> 14  2025-02-01    1M 2.605750
-#> 15  2025-03-01    1M 2.401000
-#> 16  2025-04-01    1M 2.242650
-#> 17  2025-05-01    1M 2.093905
-#> 18  2025-06-01    1M 1.928524
-#> 19  2025-07-01    1M 1.892261
-#> 20  2025-08-01    1M 1.890000
-#> 21  2025-09-01    1M 1.897227
-#> 22  2025-10-01    1M 1.906261
-#> 23  2025-11-01    1M 1.905600
-#> 24  2025-12-01    1M 1.915476
-#> 25  2026-01-01    1M 1.960762
-#> 26  2026-02-01    1M 1.952250
-#> 27  2026-03-01    1M 1.932773
-#> 28  2026-04-01    1M 1.971200
-#> 29  2026-05-01    1M 1.956550
-#> 30  2026-06-01    1M 2.146318
-#> 31  2026-07-01    1M 2.214043
-#> 32  2026-08-01    1M 2.220952
-#> 33  2026-09-01    1M 2.414364
-#> 34  2026-10-01    1M 2.435818
-#> 35  2026-11-01    1M 2.471238
-#> 36  2024-01-01    3M 3.925273
-#> 37  2024-02-01    3M 3.923191
-#> 38  2024-03-01    3M 3.923100
-#> 39  2024-04-01    3M 3.885333
-#> 40  2024-05-01    3M 3.812682
-#> 41  2024-06-01    3M 3.724500
-#> 42  2024-07-01    3M 3.684826
-#> 43  2024-08-01    3M 3.547591
-#> 44  2024-09-01    3M 3.433714
-#> 45  2024-10-01    3M 3.166609
-#> 46  2024-11-01    3M 3.006762
-#> 47  2024-12-01    3M 2.824600
-#> 48  2025-01-01    3M 2.704273
-#> 49  2025-02-01    3M 2.524950
-#> 50  2025-03-01    3M 2.442429
-#> 51  2025-04-01    3M 2.249400
-#> 52  2025-05-01    3M 2.087238
-#> 53  2025-06-01    3M 1.983619
-#> 54  2025-07-01    3M 1.986348
-#> 55  2025-08-01    3M 2.021095
-#> 56  2025-09-01    3M 2.027273
-#> 57  2025-10-01    3M 2.034435
-#> 58  2025-11-01    3M 2.041650
-#> 59  2025-12-01    3M 2.048429
-#> 60  2026-01-01    3M 2.027727
-#> 61  2026-02-01    3M 2.011300
-#> 62  2026-03-01    3M 2.109409
-#> 63  2026-04-01    3M 2.175300
-#> 64  2026-05-01    3M 2.226100
-#> 65  2026-06-01    3M 2.339000
-#> 66  2026-07-01    3M 2.425391
-#> 67  2026-08-01    3M 2.513143
-#> 68  2026-09-01    3M 2.635045
-#> 69  2026-10-01    3M 2.634682
-#> 70  2026-11-01    3M 2.787476
-#> 71  2024-01-01    6M 3.891682
-#> 72  2024-02-01    6M 3.900524
-#> 73  2024-03-01    6M 3.894800
-#> 74  2024-04-01    6M 3.838238
-#> 75  2024-05-01    6M 3.786636
-#> 76  2024-06-01    6M 3.714900
-#> 77  2024-07-01    6M 3.643565
-#> 78  2024-08-01    6M 3.424909
-#> 79  2024-09-01    6M 3.257810
-#> 80  2024-10-01    6M 3.001609
-#> 81  2024-11-01    6M 2.787524
-#> 82  2024-12-01    6M 2.632150
-#> 83  2025-01-01    6M 2.614409
-#> 84  2025-02-01    6M 2.459600
-#> 85  2025-03-01    6M 2.385381
-#> 86  2025-04-01    6M 2.201700
-#> 87  2025-05-01    6M 2.116191
-#> 88  2025-06-01    6M 2.049667
-#> 89  2025-07-01    6M 2.055348
-#> 90  2025-08-01    6M 2.084429
-#> 91  2025-09-01    6M 2.102318
-#> 92  2025-10-01    6M 2.106826
-#> 93  2025-11-01    6M 2.131000
-#> 94  2025-12-01    6M 2.139476
-#> 95  2026-01-01    6M 2.137143
-#> 96  2026-02-01    6M 2.143500
-#> 97  2026-03-01    6M 2.321954
-#> 98  2026-04-01    6M 2.453750
-#> 99  2026-05-01    6M 2.536400
-#> 100 2026-06-01    6M 2.595500
-#> 101 2026-07-01    6M 2.646739
-#> 102 2026-08-01    6M 2.713333
-#> 103 2026-09-01    6M 2.921591
-#> 104 2026-10-01    6M 2.974682
-#> 105 2026-11-01    6M 3.032619
-#> 106 2024-01-01   12M 3.609227
-#> 107 2024-02-01   12M 3.670524
-#> 108 2024-03-01   12M 3.717850
-#> 109 2024-04-01   12M 3.703333
-#> 110 2024-05-01   12M 3.680136
-#> 111 2024-06-01   12M 3.649600
-#> 112 2024-07-01   12M 3.525913
-#> 113 2024-08-01   12M 3.166136
-#> 114 2024-09-01   12M 2.936048
-#> 115 2024-10-01   12M 2.691304
-#> 116 2024-11-01   12M 2.505571
-#> 117 2024-12-01   12M 2.436050
-#> 118 2025-01-01   12M 2.525227
-#> 119 2025-02-01   12M 2.406950
-#> 120 2025-03-01   12M 2.398381
-#> 121 2025-04-01   12M 2.143400
-#> 122 2025-05-01   12M 2.080571
-#> 123 2025-06-01   12M 2.080905
-#> 124 2025-07-01   12M 2.079087
-#> 125 2025-08-01   12M 2.113905
-#> 126 2025-09-01   12M 2.171500
-#> 127 2025-10-01   12M 2.187304
-#> 128 2025-11-01   12M 2.216900
-#> 129 2025-12-01   12M 2.267143
-#> 130 2026-01-01   12M 2.245095
-#> 131 2026-02-01   12M 2.220700
-#> 132 2026-03-01   12M 2.565136
-#> 133 2026-04-01   12M 2.746800
-#> 134 2026-05-01   12M 2.804200
-#> 135 2026-06-01   12M 2.797591
-#> 136 2026-07-01   12M 2.855087
-#> 137 2026-08-01   12M 2.953667
-#> 138 2026-09-01   12M 3.247000
-#> 139 2026-10-01   12M 3.238591
-#> 140 2026-11-01   12M 3.313905
+try(ecb_euribor(c("3M", "12M"), from = "2024"))
+#> Downloading from the European Central Bank.
+#>          date tenor    value
+#> 1  2024-01-01    3M 3.925273
+#> 2  2024-02-01    3M 3.923191
+#> 3  2024-03-01    3M 3.923100
+#> 4  2024-04-01    3M 3.885333
+#> 5  2024-05-01    3M 3.812682
+#> 6  2024-06-01    3M 3.724500
+#> 7  2024-07-01    3M 3.684826
+#> 8  2024-08-01    3M 3.547591
+#> 9  2024-09-01    3M 3.433714
+#> 10 2024-10-01    3M 3.166609
+#> 11 2024-11-01    3M 3.006762
+#> 12 2024-12-01    3M 2.824600
+#> 13 2025-01-01    3M 2.704273
+#> 14 2025-02-01    3M 2.524950
+#> 15 2025-03-01    3M 2.442429
+#> 16 2025-04-01    3M 2.249400
+#> 17 2025-05-01    3M 2.087238
+#> 18 2025-06-01    3M 1.983619
+#> 19 2025-07-01    3M 1.986348
+#> 20 2025-08-01    3M 2.021095
+#> 21 2025-09-01    3M 2.027273
+#> 22 2025-10-01    3M 2.034435
+#> 23 2025-11-01    3M 2.041650
+#> 24 2025-12-01    3M 2.048429
+#> 25 2026-01-01    3M 2.027727
+#> 26 2026-02-01    3M 2.011300
+#> 27 2026-03-01    3M 2.109409
+#> 28 2026-04-01    3M 2.175300
+#> 29 2026-05-01    3M 2.226100
+#> 30 2026-06-01    3M 2.339000
+#> 31 2026-07-01    3M 2.425391
+#> 32 2026-08-01    3M 2.513143
+#> 33 2026-09-01    3M 2.635045
+#> 34 2026-10-01    3M 2.634682
+#> 35 2026-11-01    3M 2.787476
+#> 36 2024-01-01   12M 3.609227
+#> 37 2024-02-01   12M 3.670524
+#> 38 2024-03-01   12M 3.717850
+#> 39 2024-04-01   12M 3.703333
+#> 40 2024-05-01   12M 3.680136
+#> 41 2024-06-01   12M 3.649600
+#> 42 2024-07-01   12M 3.525913
+#> 43 2024-08-01   12M 3.166136
+#> 44 2024-09-01   12M 2.936048
+#> 45 2024-10-01   12M 2.691304
+#> 46 2024-11-01   12M 2.505571
+#> 47 2024-12-01   12M 2.436050
+#> 48 2025-01-01   12M 2.525227
+#> 49 2025-02-01   12M 2.406950
+#> 50 2025-03-01   12M 2.398381
+#> 51 2025-04-01   12M 2.143400
+#> 52 2025-05-01   12M 2.080571
+#> 53 2025-06-01   12M 2.080905
+#> 54 2025-07-01   12M 2.079087
+#> 55 2025-08-01   12M 2.113905
+#> 56 2025-09-01   12M 2.171500
+#> 57 2025-10-01   12M 2.187304
+#> 58 2025-11-01   12M 2.216900
+#> 59 2025-12-01   12M 2.267143
+#> 60 2026-01-01   12M 2.245095
+#> 61 2026-02-01   12M 2.220700
+#> 62 2026-03-01   12M 2.565136
+#> 63 2026-04-01   12M 2.746800
+#> 64 2026-05-01   12M 2.804200
+#> 65 2026-06-01   12M 2.797591
+#> 66 2026-07-01   12M 2.855087
+#> 67 2026-08-01   12M 2.953667
+#> 68 2026-09-01   12M 3.247000
+#> 69 2026-10-01   12M 3.238591
+#> 70 2026-11-01   12M 3.313905
 options(op)
 # }
 ```

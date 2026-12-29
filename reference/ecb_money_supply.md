@@ -1,8 +1,7 @@
-# Euro area monetary aggregates
+# The money supply of the euro area
 
-Returns the amounts of M1, M2 or M3 outstanding in the euro area at the
-end of each month. They are not seasonally adjusted. For the adjusted
-series the ECB quotes in its press releases, use
+The amount of M1, M2 or M3 at the end of each month. It is not adjusted
+for the season. For M3 with the adjustment, use
 `ecb_get("BSI", "M.U2.Y.V.M30.X.1.U2.2300.Z01.E")`.
 
 ## Usage
@@ -20,130 +19,84 @@ ecb_money_supply(
 
 - aggregate:
 
-  One of `"M3"` (default), `"M2"`, or `"M1"`.
+  One of `"M3"` (the default), `"M2"` or `"M1"`.
 
 - from, to:
 
-  Optional first and last period: a year (`"2024"`), quarter
-  (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a
-  `Date`. Both ends are included.
+  First and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month
+  (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are
+  included. The default, `NULL`, is everything there is.
 
 - cache:
 
-  Logical. Use cached data if available (default `TRUE`).
+  Use a copy saved in the last 24 hours, if there is one? `FALSE`
+  downloads again and saves nothing.
 
 ## Value
 
-A data frame with columns:
+A data frame with the columns `date` (the first day of the month) and
+`value`, in EUR million.
 
-- date:
+## Details
 
-  Date. First day of the month.
+The ECB's own names for these series:
 
-- value:
+- [BSI.M.U2.N.V.M30.X.1.U2.2300.Z01.E](https://data.ecb.europa.eu/data/datasets/BSI/BSI.M.U2.N.V.M30.X.1.U2.2300.Z01.E):
+  "Monetary aggregate M3, Stocks"
 
-  Numeric. Outstanding amount in millions of euros.
+- [BSI.M.U2.N.V.M20.X.1.U2.2300.Z01.E](https://data.ecb.europa.eu/data/datasets/BSI/BSI.M.U2.N.V.M20.X.1.U2.2300.Z01.E):
+  "Monetary aggregate M2, Stocks"
 
-## See also
+- [BSI.M.U2.N.V.M10.X.1.U2.2300.Z01.E](https://data.ecb.europa.eu/data/datasets/BSI/BSI.M.U2.N.V.M10.X.1.U2.2300.Z01.E):
+  "Monetary aggregate M1, Stocks"
 
-Other credit:
-[`ecb_lending_rates()`](https://charlescoverdale.github.io/readecb/reference/ecb_lending_rates.md),
-[`ecb_mortgage_rates()`](https://charlescoverdale.github.io/readecb/reference/ecb_mortgage_rates.md)
+It labels the area "Euro area (changing composition)", which means the
+countries that used the euro at the time. Bulgaria is in it from January
+2026. The euro began in 1999, so the figures from 1980 to 1998 are for
+countries that were yet to use it.
 
 ## Examples
 
 ``` r
 # \donttest{
 op <- options(readecb.cache_dir = tempdir())
-try({
-  ecb_money_supply("M3", from = "2020-01")
-})
-#> ℹ Fetching M3 data
-#> ✔ Fetching M3 data [1.4s]
-#> 
+try(ecb_money_supply("M1", from = "2024"))
+#> Downloading from the European Central Bank.
 #>          date    value
-#> 1  2020-01-01 13016224
-#> 2  2020-02-01 13107780
-#> 3  2020-03-01 13456861
-#> 4  2020-04-01 13631127
-#> 5  2020-05-01 13841519
-#> 6  2020-06-01 13924445
-#> 7  2020-07-01 14024135
-#> 8  2020-08-01 14040666
-#> 9  2020-09-01 14125777
-#> 10 2020-10-01 14247282
-#> 11 2020-11-01 14370196
-#> 12 2020-12-01 14503587
-#> 13 2021-01-01 14574411
-#> 14 2021-02-01 14634381
-#> 15 2021-03-01 14715905
-#> 16 2021-04-01 14798782
-#> 17 2021-05-01 14908066
-#> 18 2021-06-01 14997491
-#> 19 2021-07-01 15167682
-#> 20 2021-08-01 15208488
-#> 21 2021-09-01 15233537
-#> 22 2021-10-01 15366335
-#> 23 2021-11-01 15449046
-#> 24 2021-12-01 15539197
-#> 25 2022-01-01 15545888
-#> 26 2022-02-01 15584634
-#> 27 2022-03-01 15683374
-#> 28 2022-04-01 15811638
-#> 29 2022-05-01 15856881
-#> 30 2022-06-01 15944733
-#> 31 2022-07-01 16066634
-#> 32 2022-08-01 16136998
-#> 33 2022-09-01 16182095
-#> 34 2022-10-01 16103120
-#> 35 2022-11-01 16154751
-#> 36 2022-12-01 16134884
-#> 37 2023-01-01 16033372
-#> 38 2023-02-01 15998742
-#> 39 2023-03-01 16003314
-#> 40 2023-04-01 16005658
-#> 41 2023-05-01 15989424
-#> 42 2023-06-01 15988030
-#> 43 2023-07-01 15984629
-#> 44 2023-08-01 15945649
-#> 45 2023-09-01 16001555
-#> 46 2023-10-01 15955888
-#> 47 2023-11-01 16020807
-#> 48 2023-12-01 16192784
-#> 49 2024-01-01 16055468
-#> 50 2024-02-01 16051356
-#> 51 2024-03-01 16180354
-#> 52 2024-04-01 16203722
-#> 53 2024-05-01 16232752
-#> 54 2024-06-01 16396259
-#> 55 2024-07-01 16386371
-#> 56 2024-08-01 16480196
-#> 57 2024-09-01 16524536
-#> 58 2024-10-01 16547792
-#> 59 2024-11-01 16739970
-#> 60 2024-12-01 16832001
-#> 61 2025-01-01 16738901
-#> 62 2025-02-01 16765403
-#> 63 2025-03-01 16800943
-#> 64 2025-04-01 16865898
-#> 65 2025-05-01 16930490
-#> 66 2025-06-01 16920952
-#> 67 2025-07-01 16944946
-#> 68 2025-08-01 16950510
-#> 69 2025-09-01 16977438
-#> 70 2025-10-01 17044949
-#> 71 2025-11-01 17243870
-#> 72 2025-12-01 17265314
-#> 73 2026-01-01 17305096
-#> 74 2026-02-01 17297390
-#> 75 2026-03-01 17420347
-#> 76 2026-04-01 17428853
-#> 77 2026-05-01 17548010
-#> 78 2026-06-01 17628225
-#> 79 2026-07-01 17652785
-#> 80 2026-08-01 17628377
-#> 81 2026-09-01 17701414
-#> 82 2026-10-01 17732467
+#> 1  2024-01-01 10210376
+#> 2  2024-02-01 10179908
+#> 3  2024-03-01 10237934
+#> 4  2024-04-01 10220341
+#> 5  2024-05-01 10249964
+#> 6  2024-06-01 10395992
+#> 7  2024-07-01 10311968
+#> 8  2024-08-01 10378642
+#> 9  2024-09-01 10403982
+#> 10 2024-10-01 10398713
+#> 11 2024-11-01 10593957
+#> 12 2024-12-01 10661714
+#> 13 2025-01-01 10522746
+#> 14 2025-02-01 10567931
+#> 15 2025-03-01 10626309
+#> 16 2025-04-01 10700174
+#> 17 2025-05-01 10806146
+#> 18 2025-06-01 10850376
+#> 19 2025-07-01 10837827
+#> 20 2025-08-01 10883122
+#> 21 2025-09-01 10912091
+#> 22 2025-10-01 10950826
+#> 23 2025-11-01 11098390
+#> 24 2025-12-01 11160239
+#> 25 2026-01-01 11159049
+#> 26 2026-02-01 11162667
+#> 27 2026-03-01 11240515
+#> 28 2026-04-01 11238537
+#> 29 2026-05-01 11343092
+#> 30 2026-06-01 11380962
+#> 31 2026-07-01 11321233
+#> 32 2026-08-01 11293916
+#> 33 2026-09-01 11345152
+#> 34 2026-10-01 11338170
 options(op)
 # }
 ```

@@ -1,10 +1,10 @@
-# ECB policy interest rates
+# The three key interest rates of the European Central Bank
 
-Returns the three main ECB policy rates: the main refinancing operations
-rate, the deposit facility rate, and the marginal lending facility rate,
-for every calendar day since 1 January 1999. From 28 June 2000 to 14
-October 2008 the main refinancing rate is the minimum bid rate of the
-ECB's auctions.
+What the ECB pays banks on overnight deposits, what it charges them for
+a week (the main refinancing rate) and what it charges overnight (the
+marginal lending rate), for every calendar day since 1 January 1999.
+From 28 June 2000 to 14 October 2008 the main refinancing rate is the
+minimum bid rate of the ECB's auctions.
 
 ## Usage
 
@@ -16,48 +16,45 @@ ecb_policy_rates(from = NULL, to = NULL, cache = TRUE)
 
 - from, to:
 
-  Optional first and last period: a year (`"2024"`), quarter
-  (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a
-  `Date`. Both ends are included.
+  First and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month
+  (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are
+  included. The default, `NULL`, is everything there is.
 
 - cache:
 
-  Logical. Use cached data if available (default `TRUE`).
+  Use a copy saved in the last 24 hours, if there is one? `FALSE`
+  downloads again and saves nothing.
 
 ## Value
 
-A data frame with columns:
+A data frame with the columns `date`, `rate` (`"Deposit facility rate"`,
+`"Main refinancing rate"` or `"Marginal lending rate"`) and `value`, in
+per cent a year.
 
-- date:
+## Details
 
-  Date.
+The ECB's own names for these series:
 
-- rate:
+- [FM.D.U2.EUR.4F.KR.DFR.LEV](https://data.ecb.europa.eu/data/datasets/FM/FM.D.U2.EUR.4F.KR.DFR.LEV):
+  "Deposit facility - date of changes (raw data) - Level"
 
-  Character. One of `"Main refinancing rate"`,
-  `"Deposit facility rate"`, or `"Marginal lending rate"`.
+- [FM.D.U2.EUR.4F.KR.MRR_RT.LEV](https://data.ecb.europa.eu/data/datasets/FM/FM.D.U2.EUR.4F.KR.MRR_RT.LEV):
+  "Main refinancing operations - Minimum bid rate/fixed rate (date of
+  changes) - Level"
 
-- value:
+- [FM.D.U2.EUR.4F.KR.MLFR.LEV](https://data.ecb.europa.eu/data/datasets/FM/FM.D.U2.EUR.4F.KR.MLFR.LEV):
+  "Marginal lending facility - date of changes (raw data) - Level"
 
-  Numeric. Rate in percent per annum.
-
-## See also
-
-Other interest rates:
-[`ecb_estr()`](https://charlescoverdale.github.io/readecb/reference/ecb_estr.md),
-[`ecb_euribor()`](https://charlescoverdale.github.io/readecb/reference/ecb_euribor.md)
+It labels the area "Euro area (changing composition)": the rates are the
+same in every country that uses the euro on the day.
 
 ## Examples
 
 ``` r
 # \donttest{
 op <- options(readecb.cache_dir = tempdir())
-try({
-  ecb_policy_rates(from = "2022-01")
-})
-#> ℹ Fetching ECB policy rates
-#> ✔ Fetching ECB policy rates [3.9s]
-#> 
+try(ecb_policy_rates(from = "2022"))
+#> Downloading from the European Central Bank.
 #>            date                  rate value
 #> 1    2022-01-01 Deposit facility rate -0.50
 #> 2    2022-01-01 Main refinancing rate  0.00
@@ -5522,6 +5519,15 @@ try({
 #> 5461 2026-12-26 Deposit facility rate  2.75
 #> 5462 2026-12-26 Main refinancing rate  2.90
 #> 5463 2026-12-26 Marginal lending rate  3.15
+#> 5464 2026-12-27 Deposit facility rate  2.75
+#> 5465 2026-12-27 Main refinancing rate  2.90
+#> 5466 2026-12-27 Marginal lending rate  3.15
+#> 5467 2026-12-28 Deposit facility rate  2.75
+#> 5468 2026-12-28 Main refinancing rate  2.90
+#> 5469 2026-12-28 Marginal lending rate  3.15
+#> 5470 2026-12-29 Deposit facility rate  2.75
+#> 5471 2026-12-29 Main refinancing rate  2.90
+#> 5472 2026-12-29 Marginal lending rate  3.15
 options(op)
 # }
 ```

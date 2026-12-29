@@ -1,8 +1,7 @@
-# Euro short-term rate (ESTR)
+# The euro short-term rate (ESTR)
 
-Returns the euro short-term rate (ESTR), the ECB's benchmark overnight
-interest rate, for each trading day since 1 October 2019. It replaced
-EONIA.
+What banks in the euro area pay to borrow overnight without security,
+for each trading day since 1 October 2019.
 
 ## Usage
 
@@ -14,43 +13,33 @@ ecb_estr(from = NULL, to = NULL, cache = TRUE)
 
 - from, to:
 
-  Optional first and last period: a year (`"2024"`), quarter
-  (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a
-  `Date`. Both ends are included.
+  First and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month
+  (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are
+  included. The default, `NULL`, is everything there is.
 
 - cache:
 
-  Logical. Use cached data if available (default `TRUE`).
+  Use a copy saved in the last 24 hours, if there is one? `FALSE`
+  downloads again and saves nothing.
 
 ## Value
 
-A data frame with columns:
+A data frame with the columns `date` and `value`, in per cent a year.
 
-- date:
+## Details
 
-  Date.
+The ECB's own name for this series:
 
-- value:
-
-  Numeric. Rate in percent per annum.
-
-## See also
-
-Other interest rates:
-[`ecb_euribor()`](https://charlescoverdale.github.io/readecb/reference/ecb_euribor.md),
-[`ecb_policy_rates()`](https://charlescoverdale.github.io/readecb/reference/ecb_policy_rates.md)
+- [EST.B.EU000A2X2A25.WT](https://data.ecb.europa.eu/data/datasets/EST/EST.B.EU000A2X2A25.WT):
+  "Euro short-term rate"
 
 ## Examples
 
 ``` r
 # \donttest{
 op <- options(readecb.cache_dir = tempdir())
-try({
-  ecb_estr(from = "2024-01")
-})
-#> ℹ Fetching ESTR data
-#> ✔ Fetching ESTR data [700ms]
-#> 
+try(ecb_estr(from = "2024-01"))
+#> Downloading from the European Central Bank.
 #>           date value
 #> 1   2024-01-02 3.906
 #> 2   2024-01-03 3.904
@@ -814,6 +803,7 @@ try({
 #> 760 2026-12-21 2.445
 #> 761 2026-12-22 2.446
 #> 762 2026-12-23 2.697
+#> 763 2026-12-24 2.707
 options(op)
 # }
 ```

@@ -10,12 +10,12 @@
 Source:
 [`inst/CITATION`](https://github.com/charlescoverdale/readecb/blob/main/inst/CITATION)
 
-Coverdale C (2026). *readecb: Access European Central Bank Data*. R
+Coverdale C (2026). *readecb: Download European Central Bank Data*. R
 package version 0.1.5.9000,
 <https://github.com/charlescoverdale/readecb>.
 
     @Manual{,
-      title = {readecb: Access European Central Bank Data},
+      title = {readecb: Download European Central Bank Data},
       author = {Charles Coverdale},
       year = {2026},
       note = {R package version 0.1.5.9000},

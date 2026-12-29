@@ -2,28 +2,92 @@
 
 ## readecb (development version)
 
-### Bug fixes
+### Cut to twelve functions
 
-- [`ecb_lending_rates()`](https://charlescoverdale.github.io/readecb/reference/ecb_lending_rates.md)
-  returned the wrong series. It gave the rate on consumer loans to
-  households, not what companies pay: 7.15% for October 2026, where the
-  ECB’s figure for companies is 3.91%. It now returns the ECB’s
-  cost-of-borrowing indicator for corporations, as its help always said.
-  Results from earlier versions need to be replaced.
+The package had 16 functions. Three of the four that went passed on
+figures that Eurostat makes and the ECB repeats, and one was a list that
+is now a help page. What stays has one table of series keys and one way
+to download, so that it is quick to repair when the ECB moves a series.
+
+| Removed | Use instead |
+|----|----|
+| `ecb_gdp()` | `ecb_get("MNA", "Q.Y.I10.W2.S1.S1.B.B1GQ._Z._Z._Z.EUR.LR.N")`, or Eurostat’s table `namq_10_gdp` |
+| `ecb_unemployment()` | `ecb_get("LFSI", "M.I10.S.UNEHRT.TOTAL0.15_74.T")`, or Eurostat’s table `une_rt_m` |
+| `ecb_government_debt()` | `ecb_get("GFS", "A.N.I10.W0.S13.S1.C.L.LE.GD.T._Z.XDC_R_B1GQ._T.F.V.N._T")`, or Eurostat’s table `gov_10dd_edpt1` |
+| `list_exchange_rates()` | [`?ecb_exchange_rate`](https://charlescoverdale.github.io/readecb/reference/ecb_exchange_rate.md) lists the currencies, and the last month of those that have ended |
+
+The dates are in the column `TIME_PERIOD` and the figures in
+`OBS_VALUE`. `I10` is the ECB’s code for the 21 countries that use the
+euro now, in every year.
+
+### If you used a removed function
+
+- `list_exchange_rates()` in version 0.1.5 left out 12 currencies that
+  have ended, such as the Greek drachma and the Lithuanian litas, and
+  [`ecb_exchange_rate()`](https://charlescoverdale.github.io/readecb/reference/ecb_exchange_rate.md)
+  refused them.
+
+### Corrections: results change
+
+Results from version 0.1.5 that use any of these should be run again.
+
+- **[`ecb_lending_rates()`](https://charlescoverdale.github.io/readecb/reference/ecb_lending_rates.md)
+  returned the wrong series.** It gave the rate on consumer loans to
+  households that are fixed for up to a year, not what companies pay:
+  7.15 per cent for October 2026, where the ECB’s figure for companies
+  is 3.91. It now returns the ECB’s cost of borrowing for corporations,
+  as its help always said.
 
 - [`list_ecb_dataflows()`](https://charlescoverdale.github.io/readecb/reference/list_ecb_dataflows.md)
-  gave `NA` for every name, because the ECB now writes them in another
-  form. Each name is now read from inside its own dataflow.
+  gave `NA` for every name.
 
 - [`ecb_get()`](https://charlescoverdale.github.io/readecb/reference/ecb_get.md)
   changed some of the ECB’s codes. The code `000000` became `0`, and a
   column holding only `F` became `FALSE`. All columns are now text apart
-  from the date and the value.
+  from the date and the figure.
 
 - [`ecb_get()`](https://charlescoverdale.github.io/readecb/reference/ecb_get.md)
   returned `NA` as the date of weekly and half-yearly series. They now
-  have the first day of the week or half-year, and a period that cannot
-  be read gives a warning.
+  have the first day of the week or half-year.
+
+- [`ecb_hicp()`](https://charlescoverdale.github.io/readecb/reference/ecb_hicp.md)
+  returned rows without a figure for the years before a country’s index
+  starts: 71 for the euro area, from January 1991 to November 1996. They
+  are gone.
+
+- `ecb_hicp(measure = "monthly_rate")` left out the first month asked
+  for, so a request for one month returned an empty table. It now looks
+  at the month before.
+
+- [`ecb_euribor()`](https://charlescoverdale.github.io/readecb/reference/ecb_euribor.md)
+  and
+  [`ecb_yield_curve()`](https://charlescoverdale.github.io/readecb/reference/ecb_yield_curve.md)
+  return maturities from short to long. They used to be in alphabetical
+  order, with `"10Y"` before `"2Y"`.
+
+- A request with nothing in its range returns an empty table with a
+  warning. It used to stop with “Can’t retrieve empty body”.
+
+### Fixes
+
+- When the ECB’s website is down or has changed, functions that download
+  use the saved copy with a warning that gives its date. If there is
+  none, they stop with one message that says what failed and where. A
+  failed download no longer leaves a damaged file behind.
+
+- Every reply is checked before it is saved: its layout, dates and
+  figures, and that every series in it was asked for.
+
+- The help page of each function gives the ECB’s own name for the
+  series, a link to it, and which countries the euro area figure covers.
+
+- If the ECB has nothing for one of several countries, currencies or
+  maturities, there is a warning that names it. It used to be left out
+  without a word.
+
+- Every wrong argument stops at once with its name and what is allowed.
+  A date such as `"01/02/2024"` used to go to the ECB as it was, and
+  `ecb_euribor("2M")` stopped with an error about plurals.
 
 - [`ecb_mortgage_rates()`](https://charlescoverdale.github.io/readecb/reference/ecb_mortgage_rates.md)
   and
@@ -32,68 +96,24 @@
   [`ecb_hicp()`](https://charlescoverdale.github.io/readecb/reference/ecb_hicp.md)
   does.
 
-- If the ECB has nothing for one of several countries, currencies or
-  maturities, there is now a warning that names it. Before, it was left
-  out of the result in silence.
+- When the ECB refuses a key, the error passes on its reason.
 
-- A period with no data in it stopped with “Can’t retrieve empty body”.
-  The error now names the series and the dates. When the ECB refuses a
-  key, the error passes on its reason.
+- Two different requests could share a saved file, so that one returned
+  the data of the other.
 
-- `from` and `to` are checked. A date such as `"01/02/2024"` used to go
-  to the ECB as it was.
-
-- Two different requests could share a cache file, so that one returned
-  the other’s data. Each request now has its own. An interrupted or
-  failed download no longer leaves a damaged file in the cache.
-
-- The first 30 requests of a session went out at once, which could make
-  the ECB block the connection for a while. There are now at most five
-  at once, then one every two seconds. This needs httr2 1.2.2.
-
-- `ecb_euribor("2M")` stopped with an error about plurals. It now lists
-  the maturities.
+- Requests no longer hang for ever when the ECB stops answering, and are
+  spaced out: five at once at most, and then one every two seconds. The
+  first 30 used to go out at once, which could make the ECB block the
+  connection for a while.
 
 - [`clear_cache()`](https://charlescoverdale.github.io/readecb/reference/clear_cache.md)
-  deletes only files that readecb downloaded. If you had pointed
-  `options(readecb.cache_dir = )` at a folder that held your own work,
-  it deleted everything in it, including subfolders. The default cache
-  folder was never affected. The package’s tests no longer clear your
-  own cache.
+  deletes only files that readecb saved. If
+  `options(readecb.cache_dir = )` pointed at a folder with your own work
+  in it, it deleted everything there. The usual folder was never
+  affected.
 
-- Requests to the ECB Data Portal now time out instead of hanging. httr2
-  sets no transfer timeout, so a server that accepted the connection and
-  then stalled froze the R session indefinitely: on 2026-11-17 an
-  [`ecb_euribor()`](https://charlescoverdale.github.io/readecb/reference/ecb_euribor.md)
-  request hung for over 10 minutes. Every request now gives up if the
-  connection takes more than 20 seconds to open or the transfer stalls
-  for 60 seconds, and reports the usual “Failed to connect to the ECB
-  Data Portal API” error. Slow but progressing downloads still finish.
-  Set `options(readecb.timeout = <seconds>)` for a hard cap on the whole
-  request. This affected every data function and
-  [`list_ecb_dataflows()`](https://charlescoverdale.github.io/readecb/reference/list_ecb_dataflows.md).
-
-### Other changes
-
-- [`list_exchange_rates()`](https://charlescoverdale.github.io/readecb/reference/list_exchange_rates.md)
-  includes the 12 currencies it left out that the ECB still has history
-  for, such as the Greek drachma and the Lithuanian litas, and
-  [`ecb_exchange_rate()`](https://charlescoverdale.github.io/readecb/reference/ecb_exchange_rate.md)
-  returns them. A new column, `last`, gives the last month of each
-  currency that has ended.
-
-- [`ecb_euribor()`](https://charlescoverdale.github.io/readecb/reference/ecb_euribor.md)
-  and
-  [`ecb_yield_curve()`](https://charlescoverdale.github.io/readecb/reference/ecb_yield_curve.md)
-  return maturities from short to long. They used to be in alphabetical
-  order, with `"10Y"` before `"2Y"`.
-
-- The help pages now say which series are seasonally adjusted, which
-  cover the current members of the euro area throughout, and that the
-  yield curve is made of zero-coupon spot rates.
-
-- The examples in the README are now the output of running them. Several
-  of the figures printed there before were wrong.
+- readecb now needs httr2 1.2.2 or later, and rlang, which its error
+  messages always used.
 
 ## readecb 0.1.5
 
@@ -120,16 +140,11 @@ across a gap in the index rather than spanning two months.
 
 ### Euro area aggregates use the 21-member composition
 
-[`ecb_gdp()`](https://charlescoverdale.github.io/readecb/reference/ecb_gdp.md),
-[`ecb_government_debt()`](https://charlescoverdale.github.io/readecb/reference/ecb_government_debt.md)
-and
-[`ecb_unemployment()`](https://charlescoverdale.github.io/readecb/reference/ecb_unemployment.md)
-requested the euro area 20 aggregate (`I9`), which the ECB stopped
-extending after Bulgaria’s accession:
-[`ecb_gdp()`](https://charlescoverdale.github.io/readecb/reference/ecb_gdp.md)
-ended at 2026 Q1 while Q2 and Q3 were published. They now request the
-current composition (`I10`), which is back-calculated over the full
-history.
+`ecb_gdp()`, `ecb_government_debt()` and `ecb_unemployment()` requested
+the euro area 20 aggregate (`I9`), which the ECB stopped extending after
+Bulgaria’s accession: `ecb_gdp()` ended at 2026 Q1 while Q2 and Q3 were
+published. They now request the current composition (`I10`), which is
+back-calculated over the full history.
 
 ### Cached data now expires
 
@@ -201,7 +216,7 @@ is the rule obr was archived under on 2026-08-22.
   informative error instead of returning a malformed data frame.
 - [`ecb_exchange_rate()`](https://charlescoverdale.github.io/readecb/reference/ecb_exchange_rate.md)
   now validates currency codes upfront, with a helpful error pointing to
-  [`list_exchange_rates()`](https://charlescoverdale.github.io/readecb/reference/list_exchange_rates.md).
+  `list_exchange_rates()`.
 - [`ecb_hicp()`](https://charlescoverdale.github.io/readecb/reference/ecb_hicp.md)
   now validates the `country` argument is a non-empty character vector.
 
@@ -233,19 +248,14 @@ CRAN release: 2026-03-19
 - [`ecb_hicp()`](https://charlescoverdale.github.io/readecb/reference/ecb_hicp.md)
   for harmonised consumer price inflation.
 - [`ecb_exchange_rate()`](https://charlescoverdale.github.io/readecb/reference/ecb_exchange_rate.md)
-  and
-  [`list_exchange_rates()`](https://charlescoverdale.github.io/readecb/reference/list_exchange_rates.md)
-  for euro reference exchange rates.
+  and `list_exchange_rates()` for euro reference exchange rates.
 - [`ecb_yield_curve()`](https://charlescoverdale.github.io/readecb/reference/ecb_yield_curve.md)
   for euro area government bond yields.
 - [`ecb_money_supply()`](https://charlescoverdale.github.io/readecb/reference/ecb_money_supply.md)
   for M1, M2, M3 monetary aggregates.
-- [`ecb_gdp()`](https://charlescoverdale.github.io/readecb/reference/ecb_gdp.md)
-  for quarterly euro area real GDP.
-- [`ecb_unemployment()`](https://charlescoverdale.github.io/readecb/reference/ecb_unemployment.md)
-  for the monthly euro area unemployment rate.
-- [`ecb_government_debt()`](https://charlescoverdale.github.io/readecb/reference/ecb_government_debt.md)
-  for the annual government debt-to-GDP ratio.
+- `ecb_gdp()` for quarterly euro area real GDP.
+- `ecb_unemployment()` for the monthly euro area unemployment rate.
+- `ecb_government_debt()` for the annual government debt-to-GDP ratio.
 - [`ecb_get()`](https://charlescoverdale.github.io/readecb/reference/ecb_get.md)
   and
   [`list_ecb_dataflows()`](https://charlescoverdale.github.io/readecb/reference/list_ecb_dataflows.md)

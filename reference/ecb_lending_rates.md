@@ -1,8 +1,12 @@
-# Lending interest rates to non-financial corporations
+# What companies pay to borrow
 
-Returns the ECB's composite cost-of-borrowing indicator for loans to
-non-financial corporations: what companies pay on new loans of every
-length, weighted by a moving average of the amounts lent.
+The average rate that companies, other than banks and other financial
+firms, pay on overdrafts and on new loans of every size and length. It
+is the ECB's "composite cost-of-borrowing indicator" for corporations:
+the rates on each kind of loan, weighted by the amounts lent over the
+last 24 months. Loans to households are not in it. For those to buy a
+home, use
+[`ecb_mortgage_rates()`](https://charlescoverdale.github.io/readecb/reference/ecb_mortgage_rates.md).
 
 ## Usage
 
@@ -14,195 +18,85 @@ ecb_lending_rates(country = "U2", from = NULL, to = NULL, cache = TRUE)
 
 - country:
 
-  Character vector of country codes: `"U2"` for the euro area (default),
-  or two-letter codes such as `"DE"`, `"FR"`, `"IT"`, `"ES"`.
+  One or more codes: `"U2"` for the euro area (the default), or a
+  country that uses the euro. They are `"AT"`, `"BE"`, `"BG"`, `"CY"`,
+  `"DE"`, `"EE"`, `"ES"`, `"FI"`, `"FR"`, `"GR"`, `"HR"`, `"IE"`,
+  `"IT"`, `"LT"`, `"LU"`, `"LV"`, `"MT"`, `"NL"`, `"PT"`, `"SI"` and
+  `"SK"`. Some start later than January 2003.
 
 - from, to:
 
-  Optional first and last period: a year (`"2024"`), quarter
-  (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a
-  `Date`. Both ends are included.
+  First and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month
+  (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are
+  included. The default, `NULL`, is everything there is.
 
 - cache:
 
-  Logical. Use cached data if available (default `TRUE`).
+  Use a copy saved in the last 24 hours, if there is one? `FALSE`
+  downloads again and saves nothing.
 
 ## Value
 
-A data frame with columns:
+A data frame with the columns `date` (the first day of the month),
+`country` and `value`, in per cent a year.
 
-- date:
+## Details
 
-  Date. First day of the month.
+The ECB's own name for this series:
 
-- country:
+- [MIR.M.U2.B.A2I.AM.R.A.2240.EUR.N](https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.U2.B.A2I.AM.R.A.2240.EUR.N):
+  "Cost of borrowing for corporations"
 
-  Character. Country or area code.
+It labels the area "Euro area (changing composition)", which means the
+countries that used the euro at the time: 21 since Bulgaria joined on 1
+January 2026.
 
-- value:
-
-  Numeric. Interest rate in percent per annum.
-
-## See also
-
-Other credit:
-[`ecb_money_supply()`](https://charlescoverdale.github.io/readecb/reference/ecb_money_supply.md),
-[`ecb_mortgage_rates()`](https://charlescoverdale.github.io/readecb/reference/ecb_mortgage_rates.md)
+Up to version 0.1.5 this function returned another series by mistake:
+the rate on consumer loans to households, for those fixed for up to a
+year.
 
 ## Examples
 
 ``` r
 # \donttest{
 op <- options(readecb.cache_dir = tempdir())
-try({
-  ecb_lending_rates(from = "2015-01")
-})
-#> ℹ Fetching lending rate data
-#> ✔ Fetching lending rate data [2.8s]
-#> 
-#>           date country value
-#> 1   2015-01-01      U2  2.45
-#> 2   2015-02-01      U2  2.38
-#> 3   2015-03-01      U2  2.37
-#> 4   2015-04-01      U2  2.35
-#> 5   2015-05-01      U2  2.27
-#> 6   2015-06-01      U2  2.25
-#> 7   2015-07-01      U2  2.18
-#> 8   2015-08-01      U2  2.16
-#> 9   2015-09-01      U2  2.23
-#> 10  2015-10-01      U2  2.16
-#> 11  2015-11-01      U2  2.14
-#> 12  2015-12-01      U2  2.10
-#> 13  2016-01-01      U2  2.11
-#> 14  2016-02-01      U2  2.03
-#> 15  2016-03-01      U2  2.05
-#> 16  2016-04-01      U2  2.01
-#> 17  2016-05-01      U2  1.92
-#> 18  2016-06-01      U2  1.90
-#> 19  2016-07-01      U2  1.87
-#> 20  2016-08-01      U2  1.84
-#> 21  2016-09-01      U2  1.86
-#> 22  2016-10-01      U2  1.84
-#> 23  2016-11-01      U2  1.83
-#> 24  2016-12-01      U2  1.81
-#> 25  2017-01-01      U2  1.79
-#> 26  2017-02-01      U2  1.77
-#> 27  2017-03-01      U2  1.83
-#> 28  2017-04-01      U2  1.82
-#> 29  2017-05-01      U2  1.76
-#> 30  2017-06-01      U2  1.76
-#> 31  2017-07-01      U2  1.74
-#> 32  2017-08-01      U2  1.75
-#> 33  2017-09-01      U2  1.73
-#> 34  2017-10-01      U2  1.73
-#> 35  2017-11-01      U2  1.72
-#> 36  2017-12-01      U2  1.71
-#> 37  2018-01-01      U2  1.65
-#> 38  2018-02-01      U2  1.71
-#> 39  2018-03-01      U2  1.73
-#> 40  2018-04-01      U2  1.70
-#> 41  2018-05-01      U2  1.62
-#> 42  2018-06-01      U2  1.68
-#> 43  2018-07-01      U2  1.63
-#> 44  2018-08-01      U2  1.63
-#> 45  2018-09-01      U2  1.65
-#> 46  2018-10-01      U2  1.64
-#> 47  2018-11-01      U2  1.66
-#> 48  2018-12-01      U2  1.64
-#> 49  2019-01-01      U2  1.63
-#> 50  2019-02-01      U2  1.65
-#> 51  2019-03-01      U2  1.65
-#> 52  2019-04-01      U2  1.62
-#> 53  2019-05-01      U2  1.57
-#> 54  2019-06-01      U2  1.55
-#> 55  2019-07-01      U2  1.57
-#> 56  2019-08-01      U2  1.52
-#> 57  2019-09-01      U2  1.54
-#> 58  2019-10-01      U2  1.56
-#> 59  2019-11-01      U2  1.55
-#> 60  2019-12-01      U2  1.56
-#> 61  2020-01-01      U2  1.55
-#> 62  2020-02-01      U2  1.52
-#> 63  2020-03-01      U2  1.46
-#> 64  2020-04-01      U2  1.47
-#> 65  2020-05-01      U2  1.46
-#> 66  2020-06-01      U2  1.50
-#> 67  2020-07-01      U2  1.52
-#> 68  2020-08-01      U2  1.51
-#> 69  2020-09-01      U2  1.52
-#> 70  2020-10-01      U2  1.54
-#> 71  2020-11-01      U2  1.52
-#> 72  2020-12-01      U2  1.51
-#> 73  2021-01-01      U2  1.50
-#> 74  2021-02-01      U2  1.49
-#> 75  2021-03-01      U2  1.40
-#> 76  2021-04-01      U2  1.56
-#> 77  2021-05-01      U2  1.47
-#> 78  2021-06-01      U2  1.47
-#> 79  2021-07-01      U2  1.48
-#> 80  2021-08-01      U2  1.44
-#> 81  2021-09-01      U2  1.49
-#> 82  2021-10-01      U2  1.44
-#> 83  2021-11-01      U2  1.39
-#> 84  2021-12-01      U2  1.36
-#> 85  2022-01-01      U2  1.43
-#> 86  2022-02-01      U2  1.42
-#> 87  2022-03-01      U2  1.49
-#> 88  2022-04-01      U2  1.51
-#> 89  2022-05-01      U2  1.55
-#> 90  2022-06-01      U2  1.83
-#> 91  2022-07-01      U2  1.79
-#> 92  2022-08-01      U2  1.87
-#> 93  2022-09-01      U2  2.40
-#> 94  2022-10-01      U2  2.72
-#> 95  2022-11-01      U2  3.11
-#> 96  2022-12-01      U2  3.41
-#> 97  2023-01-01      U2  3.64
-#> 98  2023-02-01      U2  3.86
-#> 99  2023-03-01      U2  4.22
-#> 100 2023-04-01      U2  4.39
-#> 101 2023-05-01      U2  4.58
-#> 102 2023-06-01      U2  4.78
-#> 103 2023-07-01      U2  4.95
-#> 104 2023-08-01      U2  5.01
-#> 105 2023-09-01      U2  5.11
-#> 106 2023-10-01      U2  5.28
-#> 107 2023-11-01      U2  5.25
-#> 108 2023-12-01      U2  5.24
-#> 109 2024-01-01      U2  5.19
-#> 110 2024-02-01      U2  5.16
-#> 111 2024-03-01      U2  5.20
-#> 112 2024-04-01      U2  5.20
-#> 113 2024-05-01      U2  5.12
-#> 114 2024-06-01      U2  5.08
-#> 115 2024-07-01      U2  5.06
-#> 116 2024-08-01      U2  5.01
-#> 117 2024-09-01      U2  4.80
-#> 118 2024-10-01      U2  4.67
-#> 119 2024-11-01      U2  4.52
-#> 120 2024-12-01      U2  4.36
-#> 121 2025-01-01      U2  4.25
-#> 122 2025-02-01      U2  4.11
-#> 123 2025-03-01      U2  3.94
-#> 124 2025-04-01      U2  3.80
-#> 125 2025-05-01      U2  3.66
-#> 126 2025-06-01      U2  3.61
-#> 127 2025-07-01      U2  3.52
-#> 128 2025-08-01      U2  3.46
-#> 129 2025-09-01      U2  3.50
-#> 130 2025-10-01      U2  3.51
-#> 131 2025-11-01      U2  3.50
-#> 132 2025-12-01      U2  3.57
-#> 133 2026-01-01      U2  3.57
-#> 134 2026-02-01      U2  3.51
-#> 135 2026-03-01      U2  3.58
-#> 136 2026-04-01      U2  3.62
-#> 137 2026-05-01      U2  3.63
-#> 138 2026-06-01      U2  3.79
-#> 139 2026-07-01      U2  3.80
-#> 140 2026-08-01      U2  3.77
-#> 141 2026-09-01      U2  3.90
-#> 142 2026-10-01      U2  3.91
+try(ecb_lending_rates(from = "2024"))
+#> Downloading from the European Central Bank.
+#>          date country value
+#> 1  2024-01-01      U2  5.19
+#> 2  2024-02-01      U2  5.16
+#> 3  2024-03-01      U2  5.20
+#> 4  2024-04-01      U2  5.20
+#> 5  2024-05-01      U2  5.12
+#> 6  2024-06-01      U2  5.08
+#> 7  2024-07-01      U2  5.06
+#> 8  2024-08-01      U2  5.01
+#> 9  2024-09-01      U2  4.80
+#> 10 2024-10-01      U2  4.67
+#> 11 2024-11-01      U2  4.52
+#> 12 2024-12-01      U2  4.36
+#> 13 2025-01-01      U2  4.25
+#> 14 2025-02-01      U2  4.11
+#> 15 2025-03-01      U2  3.94
+#> 16 2025-04-01      U2  3.80
+#> 17 2025-05-01      U2  3.66
+#> 18 2025-06-01      U2  3.61
+#> 19 2025-07-01      U2  3.52
+#> 20 2025-08-01      U2  3.46
+#> 21 2025-09-01      U2  3.50
+#> 22 2025-10-01      U2  3.51
+#> 23 2025-11-01      U2  3.50
+#> 24 2025-12-01      U2  3.57
+#> 25 2026-01-01      U2  3.57
+#> 26 2026-02-01      U2  3.51
+#> 27 2026-03-01      U2  3.58
+#> 28 2026-04-01      U2  3.62
+#> 29 2026-05-01      U2  3.63
+#> 30 2026-06-01      U2  3.79
+#> 31 2026-07-01      U2  3.80
+#> 32 2026-08-01      U2  3.77
+#> 33 2026-09-01      U2  3.90
+#> 34 2026-10-01      U2  3.91
 options(op)
 # }
 ```
