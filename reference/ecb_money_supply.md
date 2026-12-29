@@ -72,6 +72,8 @@ countries that were yet to use it.
 op <- options(readecb.cache_dir = tempdir())
 try(ecb_money_supply("M1", from = "2024"))
 #> Downloading from the European Central Bank.
+#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■                 
+#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
 #>          date    value
 #> 1  2024-01-01 10210376
 #> 2  2024-02-01 10179908

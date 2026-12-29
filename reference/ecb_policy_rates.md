@@ -57,6 +57,8 @@ same in every country that uses the euro on the day.
 op <- options(readecb.cache_dir = tempdir())
 try(ecb_policy_rates(from = "2022"))
 #> Downloading from the European Central Bank.
+#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■                 
+#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
 #>            date                  rate value
 #> 1    2022-01-01 Deposit facility rate -0.50
 #> 2    2022-01-01 Main refinancing rate  0.00
