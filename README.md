@@ -54,13 +54,15 @@ raw <- raw[c("date", "REF_AREA", "OBS_VALUE")]
 mortgages <- ecb_mortgage_rates(c("DE", "FR"))
 ```
 
-[ecb](https://CRAN.R-project.org/package=ecb) by Eric Persson also reads
-the whole Data Portal. It takes a key, and has functions to look up the
-datasets and what a series is.
-[bbk](https://CRAN.R-project.org/package=bbk) by Maximilian Mücke does
-the same for more than twenty central banks, and also has the ECB’s
-exchange rates by name. Both suit you if you work with keys. `readecb`
-has the common series by name.
+Two other packages read the ECB’s data by key.
+[ecb](https://CRAN.R-project.org/package=ecb) by Eric Persson covers the
+whole Data Portal, and has functions to look up the datasets and what a
+series is. [bbk](https://CRAN.R-project.org/package=bbk) by Maximilian
+Mücke covers more than twenty central banks, and also has the ECB’s
+exchange rates by name.
+
+We built `readecb` so that you don’t need the keys. The series that
+people use most have a function each, with a plain name.
 
 ## Installation
 
