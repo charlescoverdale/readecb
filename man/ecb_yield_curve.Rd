@@ -8,12 +8,14 @@ ecb_yield_curve(tenor = "10Y", from = NULL, to = NULL, cache = TRUE)
 }
 \arguments{
 \item{tenor}{One or more maturities from \code{"3M"} to \code{"30Y"}, in years and
-months, such as \code{"6M"}, \code{"2Y"}, \code{"10Y"} (the default) or \code{"1Y6M"}.}
+months, such as \code{"6M"}, \code{"2Y"}, \code{"10Y"} (the default) or \code{"1Y6M"}. \code{"18M"} is the
+same as \code{"1Y6M"}, and comes back with that name, which is the ECB's.}
 
 \item{from, to}{First and last period: a year (\code{"2024"}), quarter (\code{"2024-Q1"}),
 month (\code{"2024-03"}) or day (\code{"2024-03-15"}), or a \code{Date}. Both ends are
 included: for a monthly series, a day stands for the month it is in, and the same
-goes for quarters and years. The default, \code{NULL}, is everything there is.}
+goes for weeks, quarters, half-years and years. The default, \code{NULL}, is everything
+there is.}
 
 \item{cache}{Use a copy saved in the last 24 hours, if there is one? \code{FALSE}
 downloads again and saves nothing.}

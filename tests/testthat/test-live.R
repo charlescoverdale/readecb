@@ -96,6 +96,14 @@ test_that("the last month is there when it is given as a day, and M3 grows as th
   local_cache()
   x <- quiet(ecb_hicp(from = "2026-01", to = "2026-03"))
   expect_equal(quiet(ecb_hicp(from = min(x$date), to = max(x$date)))$value, x$value)
+  # Weeks, the one that runs into the new year among them, and half-years
+  weekly <- function(from, to) quiet(ecb_get("ILM", "W.U2.C.T000000.Z5.Z01", from, to))$TIME_PERIOD
+  x <- weekly("2025", "2025")
+  expect_equal(range(x), day(c("2025-01-06", "2025-12-29")))
+  expect_equal(weekly(min(x), max(x)), x)
+  half <- function(from, to) quiet(ecb_get("SAFE", "H.U2.ALL.A.0.0.0.D0.ZZZZ.DE.AL.WP", from, to))$TIME_PERIOD
+  x <- half("2024", "2025")
+  expect_equal(half(min(x), max(x)), x)
   # 3.6 per cent in the press release of 26 November 2026
   growth <- quiet(ecb_get("BSI", "M.U2.Y.V.M30.X.I.U2.2300.Z01.A", "2026-10", "2026-10"))
   expect_equal(growth$OBS_VALUE, 3.6, tolerance = 0.03)

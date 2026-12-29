@@ -100,19 +100,24 @@ period_start <- function(x) {
 # it is in the range, so "2026-03-01", which is how the results write March, would
 # leave March out. The first code of a key is the frequency. A key with several, or
 # none, is left as it is, and so is a period as long as the series' own or longer.
+# Weeks are different, as they run from one month or year into the next: the ECB sends
+# the week of 29 December 2025 neither for 2025 nor for 2026. Here a week belongs to
+# the month or year of its Monday, the date in the results. The ECB does the same at
+# the start of a range, so only the end is changed.
 fit_range <- function(range, key) {
   frequency <- sub("\\..*", "", key)
-  days <- c(M = 31, Q = 92, H = 184, S = 184, A = 366)[frequency]
+  days <- c(W = 7, M = 31, Q = 92, H = 184, S = 184, A = 366)[frequency]
   if (is.na(days)) return(range)
-  fit <- function(x, day) {
-    if (is.null(x) || period_end(x) - period_start(x) + 1 >= days - 3) return(x)
+  long <- function(x) is.null(x) || period_end(x) - period_start(x) + 1 >= days - 3
+  fit  <- function(day) {
     year  <- format(day, "%Y")
     month <- as.integer(format(day, "%m"))
-    switch(frequency, M = format(day, "%Y-%m"), Q = sprintf("%s-Q%d", year, (month + 2L) %/% 3L),
-           A = year, sprintf("%s-S%d", year, (month + 5L) %/% 6L))
+    switch(frequency, W = format(day, "%G-W%V"), M = format(day, "%Y-%m"), A = year,
+           Q = sprintf("%s-Q%d", year, (month + 2L) %/% 3L), sprintf("%s-S%d", year, (month + 5L) %/% 6L))
   }
-  list(from = if (!is.null(range$from)) fit(range$from, period_start(range$from)),
-       to   = if (!is.null(range$to)) fit(range$to, period_end(range$to)))
+  as_is <- long(range$to) && (frequency != "W" || is.null(range$to))
+  list(from = if (long(range$from)) range$from else fit(period_start(range$from)),
+       to   = if (as_is) range$to else fit(period_end(range$to)))
 }
 
 period_end <- function(x) {

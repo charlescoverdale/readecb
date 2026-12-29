@@ -113,7 +113,8 @@ ecb_euribor <- function(tenor = "3M", from = NULL, to = NULL, cache = TRUE) {
 #' countries that used the euro on the day.
 #'
 #' @param tenor One or more maturities from `"3M"` to `"30Y"`, in years and
-#'   months, such as `"6M"`, `"2Y"`, `"10Y"` (the default) or `"1Y6M"`.
+#'   months, such as `"6M"`, `"2Y"`, `"10Y"` (the default) or `"1Y6M"`. `"18M"` is the
+#'   same as `"1Y6M"`, and comes back with that name, which is the ECB's.
 #' @inheritParams ecb_get
 #'
 #' @return A data frame with the columns `date`, `tenor` and `value`, in per cent
@@ -128,9 +129,10 @@ ecb_euribor <- function(tenor = "3M", from = NULL, to = NULL, cache = TRUE) {
 #' }
 ecb_yield_curve <- function(tenor = "10Y", from = NULL, to = NULL, cache = TRUE) {
   if (is.character(tenor)) tenor <- toupper(trimws(tenor))
-  # The ECB writes 12 months as 1Y. ecb_euribor() does not, so take both.
-  whole <- grepl("^(12|24|36)M$", tenor)
-  tenor[whole] <- paste0(as.integer(sub("M", "", tenor[whole])) %/% 12L, "Y")
+  # The ECB writes 12 months as 1Y and 18 as 1Y6M. ecb_euribor() has 12M, so take both.
+  long <- grepl("^[1-9][0-9]{1,2}M$", tenor)
+  n    <- as.integer(sub("M", "", tenor[long]))
+  tenor[long] <- paste0(ifelse(n >= 12L, paste0(n %/% 12L, "Y"), ""), ifelse(n %% 12L > 0L, paste0(n %% 12L, "M"), ""))
   tenor  <- unique(tenor)
   months <- tenor_months(tenor)
   if (length(tenor) == 0L || anyNA(months) || any(months < 3L | months > 360L)) {

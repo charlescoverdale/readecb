@@ -53,7 +53,7 @@ ecb_estr(from = NULL, to = NULL, cache = TRUE)
 
 **Arguments**
 
-- `from, to`: First and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included: for a monthly series, a day stands for the month it is in, and the same goes for quarters and years. The default, `NULL`, is everything there is.
+- `from, to`: First and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included: for a monthly series, a day stands for the month it is in, and the same goes for weeks, quarters, half-years and years. The default, `NULL`, is everything there is.
 - `cache`: Use a copy saved in the last 24 hours, if there is one? `FALSE` downloads again and saves nothing.
 
 **Returns**
@@ -85,7 +85,7 @@ ecb_euribor(tenor = "3M", from = NULL, to = NULL, cache = TRUE)
 **Arguments**
 
 - `tenor`: One or more of `"1M"`, `"3M"` (the default), `"6M"` and `"12M"`.
-- `from, to`: First and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included: for a monthly series, a day stands for the month it is in, and the same goes for quarters and years. The default, `NULL`, is everything there is.
+- `from, to`: First and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included: for a monthly series, a day stands for the month it is in, and the same goes for weeks, quarters, half-years and years. The default, `NULL`, is everything there is.
 - `cache`: Use a copy saved in the last 24 hours, if there is one? `FALSE` downloads again and saves nothing.
 
 **Returns**
@@ -124,7 +124,7 @@ ecb_exchange_rate(
 
 - `currency`: One or more three-letter codes, such as `"USD"` (the default) or `"GBP"`. They are listed below.
 - `frequency`: `"monthly"` (the default) or `"daily"`.
-- `from, to`: First and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included: for a monthly series, a day stands for the month it is in, and the same goes for quarters and years. The default, `NULL`, is everything there is.
+- `from, to`: First and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included: for a monthly series, a day stands for the month it is in, and the same goes for weeks, quarters, half-years and years. The default, `NULL`, is everything there is.
 - `cache`: Use a copy saved in the last 24 hours, if there is one? `FALSE` downloads again and saves nothing.
 
 **Returns**
@@ -157,7 +157,7 @@ ecb_get(dataflow, key, from = NULL, to = NULL, cache = TRUE)
 
 - `dataflow`: The dataflow, such as `"EXR"`.
 - `key`: The key without the dataflow in front, such as `"M.USD.EUR.SP00.A"`.
-- `from, to`: First and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included: for a monthly series, a day stands for the month it is in, and the same goes for quarters and years. The default, `NULL`, is everything there is.
+- `from, to`: First and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included: for a monthly series, a day stands for the month it is in, and the same goes for weeks, quarters, half-years and years. The default, `NULL`, is everything there is.
 - `cache`: Use a copy saved in the last 24 hours, if there is one? `FALSE` downloads again and saves nothing.
 
 **Returns**
@@ -200,7 +200,7 @@ ecb_hicp(
   - `"annual_rate"` (the default): change on the same month a year before
   - `"index"`: the index itself, where the average of 2025 is 100
   - `"monthly_rate"`: change on the month before. The ECB does not have it, so it is worked out from the index, to one decimal place. It is not adjusted for the season
-- `from, to`: First and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included: for a monthly series, a day stands for the month it is in, and the same goes for quarters and years. The default, `NULL`, is everything there is.
+- `from, to`: First and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included: for a monthly series, a day stands for the month it is in, and the same goes for weeks, quarters, half-years and years. The default, `NULL`, is everything there is.
 - `cache`: Use a copy saved in the last 24 hours, if there is one? `FALSE` downloads again and saves nothing.
 
 **Returns**
@@ -232,7 +232,7 @@ ecb_lending_rates(country = "U2", from = NULL, to = NULL, cache = TRUE)
 **Arguments**
 
 - `country`: One or more codes: `"U2"` for the euro area (the default), or a country that uses the euro. They are `"AT"`, `"BE"`, `"BG"`, `"CY"`, `"DE"`, `"EE"`, `"ES"`, `"FI"`, `"FR"`, `"GR"`, `"HR"`, `"IE"`, `"IT"`, `"LT"`, `"LU"`, `"LV"`, `"MT"`, `"NL"`, `"PT"`, `"SI"` and `"SK"`. Some start later than January 2003.
-- `from, to`: First and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included: for a monthly series, a day stands for the month it is in, and the same goes for quarters and years. The default, `NULL`, is everything there is.
+- `from, to`: First and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included: for a monthly series, a day stands for the month it is in, and the same goes for weeks, quarters, half-years and years. The default, `NULL`, is everything there is.
 - `cache`: Use a copy saved in the last 24 hours, if there is one? `FALSE` downloads again and saves nothing.
 
 **Returns**
@@ -269,7 +269,7 @@ ecb_money_supply(
 **Arguments**
 
 - `aggregate`: One of `"M3"` (the default), `"M2"` or `"M1"`.
-- `from, to`: First and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included: for a monthly series, a day stands for the month it is in, and the same goes for quarters and years. The default, `NULL`, is everything there is.
+- `from, to`: First and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included: for a monthly series, a day stands for the month it is in, and the same goes for weeks, quarters, half-years and years. The default, `NULL`, is everything there is.
 - `cache`: Use a copy saved in the last 24 hours, if there is one? `FALSE` downloads again and saves nothing.
 
 **Returns**
@@ -301,7 +301,7 @@ ecb_mortgage_rates(country = "U2", from = NULL, to = NULL, cache = TRUE)
 **Arguments**
 
 - `country`: One or more codes: `"U2"` for the euro area (the default), or a country that uses the euro. They are `"AT"`, `"BE"`, `"BG"`, `"CY"`, `"DE"`, `"EE"`, `"ES"`, `"FI"`, `"FR"`, `"GR"`, `"HR"`, `"IE"`, `"IT"`, `"LT"`, `"LU"`, `"LV"`, `"MT"`, `"NL"`, `"PT"`, `"SI"` and `"SK"`. Some start later than January 2003.
-- `from, to`: First and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included: for a monthly series, a day stands for the month it is in, and the same goes for quarters and years. The default, `NULL`, is everything there is.
+- `from, to`: First and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included: for a monthly series, a day stands for the month it is in, and the same goes for weeks, quarters, half-years and years. The default, `NULL`, is everything there is.
 - `cache`: Use a copy saved in the last 24 hours, if there is one? `FALSE` downloads again and saves nothing.
 
 **Returns**
@@ -332,7 +332,7 @@ ecb_policy_rates(from = NULL, to = NULL, cache = TRUE)
 
 **Arguments**
 
-- `from, to`: First and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included: for a monthly series, a day stands for the month it is in, and the same goes for quarters and years. The default, `NULL`, is everything there is.
+- `from, to`: First and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included: for a monthly series, a day stands for the month it is in, and the same goes for weeks, quarters, half-years and years. The default, `NULL`, is everything there is.
 - `cache`: Use a copy saved in the last 24 hours, if there is one? `FALSE` downloads again and saves nothing.
 
 **Returns**
@@ -363,8 +363,8 @@ ecb_yield_curve(tenor = "10Y", from = NULL, to = NULL, cache = TRUE)
 
 **Arguments**
 
-- `tenor`: One or more maturities from `"3M"` to `"30Y"`, in years and months, such as `"6M"`, `"2Y"`, `"10Y"` (the default) or `"1Y6M"`.
-- `from, to`: First and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included: for a monthly series, a day stands for the month it is in, and the same goes for quarters and years. The default, `NULL`, is everything there is.
+- `tenor`: One or more maturities from `"3M"` to `"30Y"`, in years and months, such as `"6M"`, `"2Y"`, `"10Y"` (the default) or `"1Y6M"`. `"18M"` is the same as `"1Y6M"`, and comes back with that name, which is the ECB's.
+- `from, to`: First and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included: for a monthly series, a day stands for the month it is in, and the same goes for weeks, quarters, half-years and years. The default, `NULL`, is everything there is.
 - `cache`: Use a copy saved in the last 24 hours, if there is one? `FALSE` downloads again and saves nothing.
 
 **Returns**

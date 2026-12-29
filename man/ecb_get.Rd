@@ -15,7 +15,8 @@ ecb_get(dataflow, key, from = NULL, to = NULL, cache = TRUE)
 \item{from, to}{First and last period: a year (\code{"2024"}), quarter (\code{"2024-Q1"}),
 month (\code{"2024-03"}) or day (\code{"2024-03-15"}), or a \code{Date}. Both ends are
 included: for a monthly series, a day stands for the month it is in, and the same
-goes for quarters and years. The default, \code{NULL}, is everything there is.}
+goes for weeks, quarters, half-years and years. The default, \code{NULL}, is everything
+there is.}
 
 \item{cache}{Use a copy saved in the last 24 hours, if there is one? \code{FALSE}
 downloads again and saves nothing.}
@@ -32,6 +33,11 @@ warning, and the columns are \code{KEY}, \code{TIME_PERIOD} and \code{OBS_VALUE}
 key of every series is on its page at \url{https://data.ecb.europa.eu}. It has one
 code for each dimension, separated by dots. Join several codes with \code{+}, or
 leave a place empty for all of them: \code{"M..EUR.SP00.A"} is every currency.
+}
+\details{
+The first code is the frequency, such as \code{M} for monthly or \code{W} for weekly. Ask for one
+at a time if you give a range: with several, the ECB leaves out a period that is only
+partly in the range. A week counts as part of the month or year that its Monday is in.
 }
 \examples{
 \donttest{

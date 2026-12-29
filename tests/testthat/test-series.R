@@ -68,6 +68,11 @@ test_that("maturities come back from short to long", {
   x <- quiet(ecb_yield_curve(c("10Y", "1y6m")))
   expect_equal(x$tenor, c("1Y6M", "10Y"))
   expect_equal(tenor_months(c("3M", "11M", "1Y", "1Y6M", "30Y")), c(3L, 11L, 12L, 18L, 360L))
+  # Months alone are written the ECB's way, and count once
+  seen <- local_ecb(c("KEY,TIME_PERIOD,OBS_VALUE", paste0("YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_", c("11M", "1Y", "1Y6M", "4Y", "30Y"), ",2026-12-24,3")))
+  x <- quiet(ecb_yield_curve(c("360M", "48m", "18M", "1Y6M", "12M", "11M")))
+  expect_match(seen$urls, "SR_11M+SR_1Y+SR_1Y6M+SR_4Y+SR_30Y?", fixed = TRUE)
+  expect_equal(x$tenor, c("11M", "1Y", "1Y6M", "4Y", "30Y"))
 })
 
 # The index of the euro area, and the monthly rate that Eurostat publishes for it

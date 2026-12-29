@@ -5,13 +5,18 @@
 #' code for each dimension, separated by dots. Join several codes with `+`, or
 #' leave a place empty for all of them: `"M..EUR.SP00.A"` is every currency.
 #'
+#' The first code is the frequency, such as `M` for monthly or `W` for weekly. Ask for one
+#' at a time if you give a range: with several, the ECB leaves out a period that is only
+#' partly in the range. A week counts as part of the month or year that its Monday is in.
+#'
 #' @param dataflow The dataflow, such as `"EXR"`.
 #' @param key The key without the dataflow in front, such as
 #'   `"M.USD.EUR.SP00.A"`.
 #' @param from,to First and last period: a year (`"2024"`), quarter (`"2024-Q1"`),
 #'   month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are
 #'   included: for a monthly series, a day stands for the month it is in, and the same
-#'   goes for quarters and years. The default, `NULL`, is everything there is.
+#'   goes for weeks, quarters, half-years and years. The default, `NULL`, is everything
+#'   there is.
 #' @param cache Use a copy saved in the last 24 hours, if there is one? `FALSE`
 #'   downloads again and saves nothing.
 #'

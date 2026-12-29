@@ -16,7 +16,7 @@ test_that("wrong input stops at once, with the name of the argument", {
   wrong(list_ecb_dataflows(cache = "no"), "`cache` must be")
   wrong(ecb_euribor("2M"), "`tenor` must be one or more of \"1M\", \"3M\", \"6M\", or \"12M\"")
   wrong(ecb_euribor(character()), "`tenor` must be")
-  for (x in list("2M", "31Y", "30Y1M", "ten", "10", "0Y", "1Y12M", NA, 10, character())) {
+  for (x in list("2M", "361M", "0M", "999M", "1Y18M", "31Y", "30Y1M", "ten", "10", "0Y", "1Y12M", NA, 10, character())) {
     wrong(ecb_yield_curve(x), "`tenor` must be from \"3M\" to \"30Y\"")
   }
   wrong(ecb_money_supply("M4"), "`aggregate` must be one of")
@@ -59,10 +59,31 @@ test_that("a day stands for the period of the series that it is in", {
   # Nothing to do: periods as long as the series' own or longer, days for days
   for (x in c("2026-02", "2026-Q1", "2026-S1", "2026")) expect_equal(fit(x, x, "M.U2.N"), c(x, x))
   expect_equal(fit("2026-Q1", "2026", "Q.Y"), c("2026-Q1", "2026"))
-  for (key in c("D.USD", "B.EU000A2X2A25.WT", "W.U2", "D+M.USD", ".USD")) {
+  for (key in c("D.USD", "B.EU000A2X2A25.WT", "D+M.USD", ".USD")) {
     expect_equal(fit("2026-01-15", "2026-03", key), c("2026-01-15", "2026-03"))
   }
   expect_equal(fit_range(list(from = NULL, to = "2026-03-01"), "M.X"), list(from = NULL, to = "2026-03"))
+})
+
+test_that("a weekly series ends with the last week that starts in the range", {
+  fit <- function(from, to) unlist(unname(fit_range(check_range(from, to), "W.U2")))
+  # The Mondays in the results, given back
+  expect_equal(fit(day("2026-10-05"), day("2026-11-23")), c("2026-W41", "2026-W48"))
+  expect_equal(fit("2026-10-08", "2026-11-29"), c("2026-W41", "2026-W48"))
+  expect_equal(fit("2026-W41", "2026-W48"), c("2026-W41", "2026-W48"))
+  # 30 November 2026 is a Monday
+  expect_equal(fit("2026-10", "2026-11"), c("2026-10", "2026-W49"))
+  # The ISO year is not the calendar year: 2026-W01 starts on 29 December 2025
+  expect_equal(fit("2025", "2025"), c("2025", "2026-W01"))
+  expect_equal(fit("2027-01-01", "2027-01-01"), c("2026-W53", "2026-W53"))
+  # Every week is in one year, and no week is in two
+  monday <- day("2017-01-02") + 7 * (0:520)
+  hits <- vapply(2016:2027, function(y) {
+    r <- fit_range(check_range(y, y), "W.U2")
+    monday >= period_start(r$from) & monday + 6 <= period_end(r$to)
+  }, logical(length(monday)))
+  expect_true(all(rowSums(hits) == 1))
+  expect_equal((2016:2027)[max.col(hits)], as.integer(format(monday, "%Y")))
 })
 
 test_that("every period becomes its first day", {

@@ -10,7 +10,8 @@ ecb_estr(from = NULL, to = NULL, cache = TRUE)
 \item{from, to}{First and last period: a year (\code{"2024"}), quarter (\code{"2024-Q1"}),
 month (\code{"2024-03"}) or day (\code{"2024-03-15"}), or a \code{Date}. Both ends are
 included: for a monthly series, a day stands for the month it is in, and the same
-goes for quarters and years. The default, \code{NULL}, is everything there is.}
+goes for weeks, quarters, half-years and years. The default, \code{NULL}, is everything
+there is.}
 
 \item{cache}{Use a copy saved in the last 24 hours, if there is one? \code{FALSE}
 downloads again and saves nothing.}
