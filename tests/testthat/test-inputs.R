@@ -46,6 +46,25 @@ test_that("periods can be written in all of the ECB's ways", {
   for (i in seq_along(good)) expect_equal(period_end(good[i]), ends[i])
 })
 
+test_that("a day stands for the period of the series that it is in", {
+  fit <- function(from, to, key) unlist(unname(fit_range(check_range(from, to), key)))
+  expect_equal(fit(day("2026-01-01"), day("2026-03-01"), "M.U2.N"), c("2026-01", "2026-03"))
+  expect_equal(fit("2026-01-15", "2026-03-15", "M.U2.N"), c("2026-01", "2026-03"))
+  expect_equal(fit("2026-02", "2026-12-31", "Q.Y"), c("2026-Q1", "2026-Q4"))
+  expect_equal(fit("2026-03-31", "2026-04-01", "Q.Y"), c("2026-Q1", "2026-Q2"))
+  expect_equal(fit("2025-Q3", "2026-01-01", "A.N"), c("2025", "2026"))
+  expect_equal(fit("2026-06-30", "2026-07", "H.N"), c("2026-S1", "2026-S2"))
+  # The first week of 2026 starts in December, and 2026-W09 ends in March
+  expect_equal(fit("2026-W01", "2026-W09", "M.U2.N"), c("2025-12", "2026-03"))
+  # Nothing to do: periods as long as the series' own or longer, days for days
+  for (x in c("2026-02", "2026-Q1", "2026-S1", "2026")) expect_equal(fit(x, x, "M.U2.N"), c(x, x))
+  expect_equal(fit("2026-Q1", "2026", "Q.Y"), c("2026-Q1", "2026"))
+  for (key in c("D.USD", "B.EU000A2X2A25.WT", "W.U2", "D+M.USD", ".USD")) {
+    expect_equal(fit("2026-01-15", "2026-03", key), c("2026-01-15", "2026-03"))
+  }
+  expect_equal(fit_range(list(from = NULL, to = "2026-03-01"), "M.X"), list(from = NULL, to = "2026-03"))
+})
+
 test_that("every period becomes its first day", {
   expect_equal(period_start(c("2024-02-29", "2024-02", "2024-Q3", "2024-S1", "2024-S2", "2024")),
                day(c("2024-02-29", "2024-02-01", "2024-07-01", "2024-01-01", "2024-07-01", "2024-01-01")))

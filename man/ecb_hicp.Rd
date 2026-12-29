@@ -27,7 +27,8 @@ for the season
 
 \item{from, to}{First and last period: a year (\code{"2024"}), quarter (\code{"2024-Q1"}),
 month (\code{"2024-03"}) or day (\code{"2024-03-15"}), or a \code{Date}. Both ends are
-included. The default, \code{NULL}, is everything there is.}
+included: for a monthly series, a day stands for the month it is in, and the same
+goes for quarters and years. The default, \code{NULL}, is everything there is.}
 
 \item{cache}{Use a copy saved in the last 24 hours, if there is one? \code{FALSE}
 downloads again and saves nothing.}
@@ -51,11 +52,12 @@ The ECB's own names for these series:
 It labels the area "Euro area (Member States and Institutions of the Euro Area)
 changing composition", which means the countries that used the euro at the time:
 21 since Bulgaria joined on 1 January 2026. The euro began in 1999: the years
-before are for the 11 countries that started it. For the 21 of today in every
-year, use \code{country = "I10"}, which starts in December 1999.
+before are for the 11 countries that started it. For the 21 of today throughout, use
+\code{country = "I10"}. Its index starts in December 1999 and its annual rate in December
+2000.
 
-The index starts in 1996 or later, and the annual rate a year after it. The older dataflow \code{ICP} stops in December
-2025 and is not used.
+The index starts in 1996 or later, and the annual rate a year after it. The older
+dataflow \code{ICP} stops in December 2025 and is not used.
 }
 \examples{
 \donttest{

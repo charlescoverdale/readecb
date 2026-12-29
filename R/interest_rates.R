@@ -127,7 +127,11 @@ ecb_euribor <- function(tenor = "3M", from = NULL, to = NULL, cache = TRUE) {
 #' options(op)
 #' }
 ecb_yield_curve <- function(tenor = "10Y", from = NULL, to = NULL, cache = TRUE) {
-  if (is.character(tenor)) tenor <- unique(toupper(trimws(tenor)))
+  if (is.character(tenor)) tenor <- toupper(trimws(tenor))
+  # The ECB writes 12 months as 1Y. ecb_euribor() does not, so take both.
+  whole <- grepl("^(12|24|36)M$", tenor)
+  tenor[whole] <- paste0(as.integer(sub("M", "", tenor[whole])) %/% 12L, "Y")
+  tenor  <- unique(tenor)
   months <- tenor_months(tenor)
   if (length(tenor) == 0L || anyNA(months) || any(months < 3L | months > 360L)) {
     cli::cli_abort("{.arg tenor} must be from {.val 3M} to {.val 30Y}, in years and months, such as {.val 10Y} or {.val 1Y6M}.",

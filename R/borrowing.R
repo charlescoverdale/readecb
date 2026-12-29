@@ -53,7 +53,7 @@ ecb_mortgage_rates <- function(country = "U2", from = NULL, to = NULL, cache = T
 #' 2026.
 #'
 #' Up to version 0.1.5 this function returned another series by mistake: the rate
-#' on consumer loans to households, for those fixed for up to a year.
+#' on consumer loans to households at a variable rate, or fixed for up to a year.
 #'
 #' @inheritParams ecb_mortgage_rates
 #'
@@ -78,6 +78,13 @@ ecb_lending_rates <- function(country = "U2", from = NULL, to = NULL, cache = TR
 #' The amount of M1, M2 or M3 at the end of each month. It is not adjusted for the
 #' season. For M3 with the adjustment, use
 #' `ecb_get("BSI", "M.U2.Y.V.M30.X.1.U2.2300.Z01.E")`.
+#'
+#' Growth worked out from these amounts is not the growth that the ECB announces. The
+#' ECB leaves out changes that do not come from transactions, such as movements in
+#' exchange rates and reclassifications. In October 2026 M3 was 4.0 per cent larger than
+#' a year before, and the ECB's rate was 3.6. For that rate, use
+#' `ecb_get("BSI", "M.U2.Y.V.M30.X.I.U2.2300.Z01.A")`, with `M10` in place of `M30` for
+#' M1.
 #'
 #' The ECB's own names for these series:
 #'

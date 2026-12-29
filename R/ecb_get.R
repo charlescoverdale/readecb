@@ -10,7 +10,8 @@
 #'   `"M.USD.EUR.SP00.A"`.
 #' @param from,to First and last period: a year (`"2024"`), quarter (`"2024-Q1"`),
 #'   month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are
-#'   included. The default, `NULL`, is everything there is.
+#'   included: for a monthly series, a day stands for the month it is in, and the same
+#'   goes for quarters and years. The default, `NULL`, is everything there is.
 #' @param cache Use a copy saved in the last 24 hours, if there is one? `FALSE`
 #'   downloads again and saves nothing.
 #'

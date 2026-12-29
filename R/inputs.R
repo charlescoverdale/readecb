@@ -96,6 +96,25 @@ period_start <- function(x) {
   out
 }
 
+# The range in the periods of the series itself. The ECB sends a month only if all of
+# it is in the range, so "2026-03-01", which is how the results write March, would
+# leave March out. The first code of a key is the frequency. A key with several, or
+# none, is left as it is, and so is a period as long as the series' own or longer.
+fit_range <- function(range, key) {
+  frequency <- sub("\\..*", "", key)
+  days <- c(M = 31, Q = 92, H = 184, S = 184, A = 366)[frequency]
+  if (is.na(days)) return(range)
+  fit <- function(x, day) {
+    if (is.null(x) || period_end(x) - period_start(x) + 1 >= days - 3) return(x)
+    year  <- format(day, "%Y")
+    month <- as.integer(format(day, "%m"))
+    switch(frequency, M = format(day, "%Y-%m"), Q = sprintf("%s-Q%d", year, (month + 2L) %/% 3L),
+           A = year, sprintf("%s-S%d", year, (month + 5L) %/% 6L))
+  }
+  list(from = if (!is.null(range$from)) fit(range$from, period_start(range$from)),
+       to   = if (!is.null(range$to)) fit(range$to, period_end(range$to)))
+}
+
 period_end <- function(x) {
   unit <- c(Q = "quarter", S = "6 months", W = "week")[substr(x, 6L, 6L)]
   if (is.na(unit)) unit <- c(`4` = "year", `7` = "month", `10` = "day")[[as.character(nchar(x))]]

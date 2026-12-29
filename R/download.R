@@ -156,7 +156,7 @@ layout_error <- function(problem, .envir = parent.frame()) {
 # only keys that the reply may have in it.
 ecb_data <- function(dataflow, key, from = NULL, to = NULL, cache = TRUE, what = NULL, known = NULL) {
   check_flag(cache, "cache")
-  range <- check_range(from, to)
+  range <- fit_range(check_range(from, to), key)
   dates <- paste0(if (!is.null(range$from)) paste(" from", range$from),
                   if (!is.null(range$to)) paste(" to", range$to))
   url <- paste0(ECB_API, "data/", dataflow, "/", key, "?format=csvdata&detail=dataonly",

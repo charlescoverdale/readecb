@@ -11,11 +11,12 @@
 #' It labels the area "Euro area (Member States and Institutions of the Euro Area)
 #' changing composition", which means the countries that used the euro at the time:
 #' 21 since Bulgaria joined on 1 January 2026. The euro began in 1999: the years
-#' before are for the 11 countries that started it. For the 21 of today in every
-#' year, use `country = "I10"`, which starts in December 1999.
+#' before are for the 11 countries that started it. For the 21 of today throughout, use
+#' `country = "I10"`. Its index starts in December 1999 and its annual rate in December
+#' 2000.
 #'
-#' The index starts in 1996 or later, and the annual rate a year after it. The older dataflow `ICP` stops in December
-#' 2025 and is not used.
+#' The index starts in 1996 or later, and the annual rate a year after it. The older
+#' dataflow `ICP` stops in December 2025 and is not used.
 #'
 #' @param country One or more codes: `"U2"` for the euro area (the default), or a
 #'   country of the EU, such as `"DE"`. Greece is `"GR"`.
@@ -46,7 +47,7 @@ ecb_hicp <- function(country = "U2", measure = c("annual_rate", "index", "monthl
   }
 
   # The rate of the first month needs the index of the month before.
-  range <- check_range(from, to)
+  range <- fit_range(check_range(from, to), "M")
   start <- if (!is.null(range$from)) period_start(range$from)
   index <- ecb_series("ecb_hicp", "index", country, "country",
                       if (!is.null(start)) format(start - 1L, "%Y-%m"), range$to, cache)

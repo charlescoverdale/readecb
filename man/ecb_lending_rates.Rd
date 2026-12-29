@@ -15,7 +15,8 @@ than January 2003.}
 
 \item{from, to}{First and last period: a year (\code{"2024"}), quarter (\code{"2024-Q1"}),
 month (\code{"2024-03"}) or day (\code{"2024-03-15"}), or a \code{Date}. Both ends are
-included. The default, \code{NULL}, is everything there is.}
+included: for a monthly series, a day stands for the month it is in, and the same
+goes for quarters and years. The default, \code{NULL}, is everything there is.}
 
 \item{cache}{Use a copy saved in the last 24 hours, if there is one? \code{FALSE}
 downloads again and saves nothing.}
@@ -42,7 +43,7 @@ countries that used the euro at the time: 21 since Bulgaria joined on 1 January
 2026.
 
 Up to version 0.1.5 this function returned another series by mistake: the rate
-on consumer loans to households, for those fixed for up to a year.
+on consumer loans to households at a variable rate, or fixed for up to a year.
 }
 \examples{
 \donttest{

@@ -16,7 +16,8 @@ ecb_money_supply(
 
 \item{from, to}{First and last period: a year (\code{"2024"}), quarter (\code{"2024-Q1"}),
 month (\code{"2024-03"}) or day (\code{"2024-03-15"}), or a \code{Date}. Both ends are
-included. The default, \code{NULL}, is everything there is.}
+included: for a monthly series, a day stands for the month it is in, and the same
+goes for quarters and years. The default, \code{NULL}, is everything there is.}
 
 \item{cache}{Use a copy saved in the last 24 hours, if there is one? \code{FALSE}
 downloads again and saves nothing.}
@@ -31,6 +32,13 @@ season. For M3 with the adjustment, use
 \code{ecb_get("BSI", "M.U2.Y.V.M30.X.1.U2.2300.Z01.E")}.
 }
 \details{
+Growth worked out from these amounts is not the growth that the ECB announces. The
+ECB leaves out changes that do not come from transactions, such as movements in
+exchange rates and reclassifications. In October 2026 M3 was 4.0 per cent larger than
+a year before, and the ECB's rate was 3.6. For that rate, use
+\code{ecb_get("BSI", "M.U2.Y.V.M30.X.I.U2.2300.Z01.A")}, with \code{M10} in place of \code{M30} for
+M1.
+
 The ECB's own names for these series:
 \itemize{
 \item \href{https://data.ecb.europa.eu/data/datasets/BSI/BSI.M.U2.N.V.M30.X.1.U2.2300.Z01.E}{BSI.M.U2.N.V.M30.X.1.U2.2300.Z01.E}: "Monetary aggregate M3, Stocks"

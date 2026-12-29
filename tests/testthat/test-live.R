@@ -90,3 +90,13 @@ test_that("the list of dataflows has names, and a bad key gets the ECB's reason"
   expect_true(all(ECB_SERIES$dataflow %in% x$dataflow_id))
   expect_error(quiet(ecb_get("EXR", "M.USD")), "number of dimensions")
 })
+
+test_that("the last month is there when it is given as a day, and M3 grows as the ECB says", {
+  live()
+  local_cache()
+  x <- quiet(ecb_hicp(from = "2026-01", to = "2026-03"))
+  expect_equal(quiet(ecb_hicp(from = min(x$date), to = max(x$date)))$value, x$value)
+  # 3.6 per cent in the press release of 26 November 2026
+  growth <- quiet(ecb_get("BSI", "M.U2.Y.V.M30.X.I.U2.2300.Z01.A", "2026-10", "2026-10"))
+  expect_equal(growth$OBS_VALUE, 3.6, tolerance = 0.03)
+})

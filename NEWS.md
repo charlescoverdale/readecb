@@ -27,8 +27,13 @@ the ECB's code for the 21 countries that use the euro now, in every year.
 
 Results from version 0.1.5 that use any of these should be run again.
 
+* **A day as `to` dropped the last month of monthly series.** The ECB sends a month only
+  if all of it is in the range, and the results write March 2026 as `2026-03-01`. So
+  `ecb_hicp(to = "2026-03-01")` ended in February, without a word, though the help said
+  that both ends are included. A day now stands for the month, quarter or year it is in.
+
 * **`ecb_lending_rates()` returned the wrong series.** It gave the rate on consumer
-  loans to households that are fixed for up to a year, not what companies pay: 7.15
+  loans to households at a variable rate or fixed for up to a year, not what companies pay: 7.15
   per cent for October 2026, where the ECB's figure for companies is 3.91. It now
   returns the ECB's cost of borrowing for corporations, as its help always said.
 
