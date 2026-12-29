@@ -65,7 +65,8 @@ season. For M3 with the adjustment, use
 <dd><p>First and last period: a year (<code>"2024"</code>), quarter (<code>"2024-Q1"</code>),
 month (<code>"2024-03"</code>) or day (<code>"2024-03-15"</code>), or a <code>Date</code>. Both ends are
 included: for a monthly series, a day stands for the month it is in, and the same
-goes for quarters and years. The default, <code>NULL</code>, is everything there is.</p></dd>
+goes for weeks, quarters, half-years and years. The default, <code>NULL</code>, is everything
+there is.</p></dd>
 
 
 <dt id="arg-cache">cache<a class="anchor" aria-label="anchor" href="#arg-cache"></a></dt>
@@ -101,8 +102,6 @@ were yet to use it.</p>
 <span class="r-in"><span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>readecb.cache_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu">ecb_money_supply</span><span class="op">(</span><span class="st">"M1"</span>, from <span class="op">=</span> <span class="st">"2024"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Downloading from the European Central Bank.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 2s for throttling delay <span style="color: #00BB00;">■■■■■■■■■■■■■■■                 </span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 2s for throttling delay <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  </span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          date    value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1  2024-01-01 10210376</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2  2024-02-01 10179908</span>

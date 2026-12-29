@@ -33,6 +33,8 @@ try({
   flows[grepl("bank", flows$name, ignore.case = TRUE), ]
 })
 #> Downloading from the European Central Bank.
+#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■                 
+#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
 #>     dataflow_id                                          name
 #> 3           BKN                          Banknotes statistics
 #> 4           BLS                Bank Lending Survey Statistics

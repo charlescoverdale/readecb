@@ -17,15 +17,17 @@ ecb_yield_curve(tenor = "10Y", from = NULL, to = NULL, cache = TRUE)
 - tenor:
 
   One or more maturities from `"3M"` to `"30Y"`, in years and months,
-  such as `"6M"`, `"2Y"`, `"10Y"` (the default) or `"1Y6M"`.
+  such as `"6M"`, `"2Y"`, `"10Y"` (the default) or `"1Y6M"`. `"18M"` is
+  the same as `"1Y6M"`, and comes back with that name, which is the
+  ECB's.
 
 - from, to:
 
   First and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month
   (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are
   included: for a monthly series, a day stands for the month it is in,
-  and the same goes for quarters and years. The default, `NULL`, is
-  everything there is.
+  and the same goes for weeks, quarters, half-years and years. The
+  default, `NULL`, is everything there is.
 
 - cache:
 
@@ -54,8 +56,6 @@ countries that used the euro on the day.
 op <- options(readecb.cache_dir = tempdir())
 try(ecb_yield_curve(c("2Y", "10Y"), from = "2026-12"))
 #> Downloading from the European Central Bank.
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■                 
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
 #>          date tenor    value
 #> 1  2026-12-01    2Y 3.073256
 #> 2  2026-12-02    2Y 3.088912

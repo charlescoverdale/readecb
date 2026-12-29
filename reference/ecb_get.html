@@ -68,7 +68,8 @@ leave a place empty for all of them: <code>"M..EUR.SP00.A"</code> is every curre
 <dd><p>First and last period: a year (<code>"2024"</code>), quarter (<code>"2024-Q1"</code>),
 month (<code>"2024-03"</code>) or day (<code>"2024-03-15"</code>), or a <code>Date</code>. Both ends are
 included: for a monthly series, a day stands for the month it is in, and the same
-goes for quarters and years. The default, <code>NULL</code>, is everything there is.</p></dd>
+goes for weeks, quarters, half-years and years. The default, <code>NULL</code>, is everything
+there is.</p></dd>
 
 
 <dt id="arg-cache">cache<a class="anchor" aria-label="anchor" href="#arg-cache"></a></dt>
@@ -83,6 +84,12 @@ columns. <code>TIME_PERIOD</code> is a <code>Date</code>, the first day of the p
 <code>OBS_VALUE</code> a number, <code>NA</code> where the ECB gives none. The rest are codes, as
 text. If the ECB has nothing in the range, the table is empty, there is a
 warning, and the columns are <code>KEY</code>, <code>TIME_PERIOD</code> and <code>OBS_VALUE</code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>The first code is the frequency, such as <code>M</code> for monthly or <code>W</code> for weekly. Ask for one
+at a time if you give a range: with several, the ECB leaves out a period that is only
+partly in the range. A week counts as part of the month or year that its Monday is in.</p>
     </div>
 
     <div class="section level2">

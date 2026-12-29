@@ -26,8 +26,8 @@ ecb_money_supply(
   First and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month
   (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are
   included: for a monthly series, a day stands for the month it is in,
-  and the same goes for quarters and years. The default, `NULL`, is
-  everything there is.
+  and the same goes for weeks, quarters, half-years and years. The
+  default, `NULL`, is everything there is.
 
 - cache:
 
@@ -72,8 +72,6 @@ countries that were yet to use it.
 op <- options(readecb.cache_dir = tempdir())
 try(ecb_money_supply("M1", from = "2024"))
 #> Downloading from the European Central Bank.
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■                 
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
 #>          date    value
 #> 1  2024-01-01 10210376
 #> 2  2024-02-01 10179908

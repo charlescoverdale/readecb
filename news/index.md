@@ -36,6 +36,11 @@ Results from version 0.1.5 that use any of these should be run again.
   March 2026 as `2026-03-01`. So `ecb_hicp(to = "2026-03-01")` ended in
   February, without a word, though the help said that both ends are
   included. A day now stands for the month, quarter or year it is in.
+  The same goes for weeks and half-years in
+  [`ecb_get()`](https://charlescoverdale.github.io/readecb/reference/ecb_get.md).
+  The ECB also left out a week that runs from one year into the next,
+  both for the old year and for the new. It now comes with the year that
+  its Monday is in.
 
 - **[`ecb_lending_rates()`](https://charlescoverdale.github.io/readecb/reference/ecb_lending_rates.md)
   returned the wrong series.** It gave the rate on consumer loans to
@@ -75,6 +80,10 @@ Results from version 0.1.5 that use any of these should be run again.
   warning. It used to stop with “Can’t retrieve empty body”.
 
 ### Fixes
+
+- [`ecb_yield_curve()`](https://charlescoverdale.github.io/readecb/reference/ecb_yield_curve.md)
+  takes any maturity in months, such as `"18M"` or `"48M"`, and returns
+  it under the ECB’s name, `"1Y6M"` or `"4Y"`.
 
 - When the ECB’s website is down or has changed, functions that download
   use the saved copy with a warning that gives its date. If there is
