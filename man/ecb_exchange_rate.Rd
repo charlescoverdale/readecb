@@ -2,7 +2,7 @@
 % Please edit documentation in R/ecb_exchange_rate.R
 \name{ecb_exchange_rate}
 \alias{ecb_exchange_rate}
-\title{Euro exchange rates}
+\title{Exchange rates of the euro}
 \usage{
 ecb_exchange_rate(
   currency = "USD",
@@ -13,46 +13,52 @@ ecb_exchange_rate(
 )
 }
 \arguments{
-\item{currency}{Character vector of ISO 4217 currency codes (e.g. \code{"USD"},
-\code{"GBP"}). Use \code{\link[=list_exchange_rates]{list_exchange_rates()}} to see available currencies.}
+\item{currency}{One or more three-letter codes, such as \code{"USD"} (the default)
+or \code{"GBP"}. They are listed below.}
 
-\item{frequency}{One of \code{"monthly"} (default) or \code{"daily"}.}
+\item{frequency}{\code{"monthly"} (the default) or \code{"daily"}.}
 
-\item{from, to}{Optional first and last period: a year (\code{"2024"}), quarter
-(\code{"2024-Q1"}), month (\code{"2024-03"}) or day (\code{"2024-03-15"}), or a \code{Date}.
-Both ends are included.}
+\item{from, to}{First and last period: a year (\code{"2024"}), quarter (\code{"2024-Q1"}),
+month (\code{"2024-03"}) or day (\code{"2024-03-15"}), or a \code{Date}. Both ends are
+included. The default, \code{NULL}, is everything there is.}
 
-\item{cache}{Logical. Use cached data if available (default \code{TRUE}).}
+\item{cache}{Use a copy saved in the last 24 hours, if there is one? \code{FALSE}
+downloads again and saves nothing.}
 }
 \value{
-A data frame with columns:
-\describe{
-\item{date}{Date.}
-\item{currency}{Character. ISO currency code.}
-\item{value}{Numeric. Units of foreign currency per euro.}
-}
+A data frame with the columns \code{date} (for monthly averages, the first
+day of the month), \code{currency} and \code{value}: units of the currency for one
+euro. There are no rates at weekends and on days when the ECB is closed.
 }
 \description{
-Returns the ECB's exchange rates for one or more currencies against the euro:
-the average of the month, or the rate at 14:15 Central European Time on each
-trading day.
+How much of a currency one euro buys: the ECB's reference rate of each trading
+day, or the average of each month, since January 1999. Some currencies start in
+2000. The ECB publishes the rates for information, and strongly discourages using
+them for transactions.
 }
 \details{
-Some currencies have ended, or are no longer quoted. \code{\link[=list_exchange_rates]{list_exchange_rates()}}
-gives the last month of each.
+The ECB's own names for the series of the US dollar:
+\itemize{
+\item \href{https://data.ecb.europa.eu/data/datasets/EXR/EXR.M.USD.EUR.SP00.A}{EXR.M.USD.EUR.SP00.A}: "US dollar/Euro ECB reference exchange rate"
+\item \href{https://data.ecb.europa.eu/data/datasets/EXR/EXR.D.USD.EUR.SP00.A}{EXR.D.USD.EUR.SP00.A}: "US dollar/Euro ECB reference exchange rate"
 }
+}
+\section{Currencies}{
+
+Australian dollar (AUD), Brazilian real (BRL), Canadian dollar (CAD), Swiss franc (CHF), Chinese yuan renminbi (CNY), Czech koruna (CZK), Danish krone (DKK), Pound sterling (GBP), Hong Kong dollar (HKD), Hungarian forint (HUF), Indonesian rupiah (IDR), Israeli shekel (ILS), Indian rupee (INR), Icelandic krona (ISK), Japanese yen (JPY), South Korean won (KRW), Mexican peso (MXN), Malaysian ringgit (MYR), Norwegian krone (NOK), New Zealand dollar (NZD), Philippine peso (PHP), Polish zloty (PLN), Romanian leu (RON), Swedish krona (SEK), Singapore dollar (SGD), Thai baht (THB), Turkish lira (TRY), US dollar (USD), South African rand (ZAR).
+
+These have ended, or the ECB no longer publishes them. The month is the last
+one with an average:
+Argentine peso (October 2020, ARS), Bulgarian lev (December 2025, BGN), Cyprus pound (December 2007, CYP), Algerian dinar (October 2020, DZD), Estonian kroon (December 2010, EEK), Greek drachma (December 2000, GRD), Croatian kuna (December 2022, HRK), Lithuanian litas (December 2014, LTL), Latvian lats (December 2013, LVL), Moroccan dirham (October 2020, MAD), Maltese lira (December 2007, MTL), Russian rouble (February 2022, RUB), Slovenian tolar (December 2006, SIT), Slovak koruna (December 2008, SKK), New Taiwan dollar (October 2020, TWD).
+
+The ECB calls its rates for ARS, DZD, MAD and TWD indicative, not reference rates.
+It had none for the Icelandic krona from 4 December 2008 to 31 January 2018.
+}
+
 \examples{
 \donttest{
 op <- options(readecb.cache_dir = tempdir())
-try({
-  ecb_exchange_rate("USD", from = "2024-01")
-  ecb_exchange_rate(c("USD", "GBP", "JPY"), from = "2024-01")
-})
+try(ecb_exchange_rate(c("USD", "GBP"), from = "2024"))
 options(op)
 }
 }
-\seealso{
-Other exchange rates:
-\code{\link[=list_exchange_rates]{list_exchange_rates()}}
-}
-\concept{exchange rates}

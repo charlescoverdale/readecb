@@ -4,9 +4,9 @@
 \name{readecb-package}
 \alias{readecb}
 \alias{readecb-package}
-\title{readecb: Access 'European Central Bank' Data}
+\title{readecb: Download 'European Central Bank' Data}
 \description{
-Provides clean, tidy access to statistical data published by the 'European Central Bank' ('ECB') via the 'ECB Data Portal' API \url{https://data.ecb.europa.eu}. Covers policy interest rates, 'EURIBOR', euro exchange rates, harmonised consumer price inflation ('HICP'), euro area yield curves, the euro short-term rate ('ESTR'), monetary aggregates (M1, M2, M3), mortgage and lending rates, GDP, unemployment, and government debt-to-GDP. Each dataset has a dedicated function that abstracts away the underlying 'SDMX' key structure, so users do not need to know series codes. A generic fetcher is also provided for direct access to any of the 'ECB' 100-plus dataflows. Data is downloaded on first use and cached locally for subsequent calls.
+Downloads statistics published by the 'European Central Bank' \url{https://data.ecb.europa.eu} as data frames, without the need to know its series keys. Covers its policy rates, 'Euribor' and the euro short-term rate, the government bond yield curve, what households and companies pay to borrow in each country of the euro area, inflation, the money supply and exchange rates. Any other series can be downloaded by its key. Downloads are saved and used again.
 }
 \seealso{
 Useful links:
@@ -34,5 +34,9 @@ Authors:
 \concept{SDMX}
 \concept{euro area}
 \concept{exchange rates}
+\concept{inflation}
+\concept{interest rates}
 \concept{monetary policy}
+\concept{mortgage rates}
+\concept{yield curve}
 \keyword{internal}

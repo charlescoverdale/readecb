@@ -1,233 +1,322 @@
-<!-- README.md is made from README.Rmd by data-raw/readme.R. Edit README.Rmd. -->
 
-
+<!-- README.md is made from README.Rmd: install the package, then run rmarkdown::render("README.Rmd"). -->
 
 # readecb
 
-[![CRAN status](https://www.r-pkg.org/badges/version/readecb)](https://CRAN.R-project.org/package=readecb) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/readecb)](https://CRAN.R-project.org/package=readecb) [![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/readecb)](https://CRAN.R-project.org/package=readecb) [![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+<!-- badges: start -->
 
-An R package for accessing data published by the [European Central Bank](https://www.ecb.europa.eu/) (ECB) via the [ECB Data Portal API](https://data.ecb.europa.eu).
+[![CRAN
+status](https://www.r-pkg.org/badges/version/readecb)](https://CRAN.R-project.org/package=readecb)
+[![CRAN
+downloads](https://cranlogs.r-pkg.org/badges/readecb)](https://CRAN.R-project.org/package=readecb)
+[![Total
+Downloads](https://cranlogs.r-pkg.org/badges/grand-total/readecb)](https://CRAN.R-project.org/package=readecb)
+[![Lifecycle:
+stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable)
+[![License:
+MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+<!-- badges: end -->
 
-## What is the ECB?
+Download interest rates, the cost of borrowing, inflation, bond yields
+and exchange rates from the European Central Bank (ECB) into R.
 
-The European Central Bank is the central bank for the euro area. It sets monetary policy for the 21 countries that use the euro: most importantly, the key interest rates that determine the cost of borrowing across the eurozone. It also publishes statistics on exchange rates, inflation, money supply, lending conditions and government bond yields.
+## Twenty-one countries share one interest rate. They do not share its effects.
 
-All of this data is free on the ECB Data Portal. To read it from a script you need to know its series keys: strings like `FM/D.U2.EUR.4F.KR.MRR_RT.LEV` that encode the dataflow, frequency, area, currency and instrument. The functions in this package know the keys for you.
+On 1 January 2026 Bulgaria became the 21st country of the euro area. The
+ECB sets interest rates for all of them at once, and aims for inflation
+of 2 per cent across the whole area. What a family in Riga pays for a
+mortgage, or how fast prices rise in Rome, is another matter.
 
----
+The ECB publishes the figures to follow all of this, free, on its [Data
+Portal](https://data.ecb.europa.eu). A few things make them hard to use:
 
-## How is readecb different from the `ecb` package?
+- **Every series has a key.** What companies pay to borrow is
+  `MIR.M.U2.B.A2I.AM.R.A.2240.EUR.N`. A few letters away,
+  `MIR.M.U2.B.A2B.F.R.A.2250.EUR.N` is what households pay on consumer
+  loans fixed for up to a year: 7.15 per cent in October 2026, not 3.91.
+  This package mixed up those two up to and including version 0.1.5
+- **Series move.** Inflation went to a new dataset in 2026. The old one
+  still answers, but it stops in December 2025
+- **The euro area grows.** Some figures cover the countries that used
+  the euro at the time, and others the same countries in every year
 
-The existing [`ecb`](https://cran.r-project.org/package=ecb) package is a general interface to the same data, and works well if you know the key you need. `readecb` has named functions for the series people use most, so you can call `ecb_policy_rates()` or `ecb_hicp()` without looking up a key. It also keeps downloads for a day, and needs only httr2 and cli.
+`readecb` knows the keys of the most used series. It checks that the
+reply is the series you asked for, saves it, and returns a data frame.
+Each help page gives the ECB’s own name for the series, with a link.
 
----
+## How is this different from what already exists?
+
+You can ask the ECB yourself, if you know the key:
+
+``` r
+# Without readecb
+raw <- read.csv(paste0(
+  "https://data-api.ecb.europa.eu/service/data/",
+  "MIR/M.DE+FR.B.A2C.AM.R.A.2250.EUR.N?format=csvdata"
+))
+raw$date <- as.Date(paste0(raw$TIME_PERIOD, "-01"))
+raw <- raw[c("date", "REF_AREA", "OBS_VALUE")]
+
+# With readecb
+mortgages <- ecb_mortgage_rates(c("DE", "FR"))
+```
+
+[ecb](https://CRAN.R-project.org/package=ecb) by Eric Persson also reads
+the whole Data Portal. It takes a key, and has functions to look up the
+datasets and what a series is.
+[bbk](https://CRAN.R-project.org/package=bbk) by Maximilian Mücke does
+the same for more than twenty central banks, and also has the ECB’s
+exchange rates by name. Both suit you if you work with keys. `readecb`
+has the common series by name.
 
 ## Installation
 
-```r
+``` r
 install.packages("readecb")
 
 # Or install the development version from GitHub
-# install.packages("remotes")
-remotes::install_github("charlescoverdale/readecb")
+# install.packages("devtools")
+devtools::install_github("charlescoverdale/readecb")
 ```
 
----
-
-## Functions
-
-| Category | Function | Returns |
-|---|---|---|
-| Interest rates | `ecb_policy_rates()` | Main refinancing rate, deposit facility rate, and marginal lending rate (daily) |
-| Interest rates | `ecb_euribor(tenor)` | EURIBOR at 1M, 3M, 6M, or 12M (monthly averages) |
-| Interest rates | `ecb_estr()` | Euro short-term rate, the ECB's benchmark overnight rate that replaced EONIA (daily, from October 2019) |
-| Interest rates | `ecb_mortgage_rates(country)` | Cost of borrowing for house purchase, by country (monthly) |
-| Interest rates | `ecb_lending_rates(country)` | Cost of borrowing for companies, by country (monthly) |
-| Prices | `ecb_hicp(country, measure)` | Harmonised Index of Consumer Prices: annual rate, index level, or monthly rate |
-| Exchange rates | `ecb_exchange_rate(currency, frequency)` | Exchange rates against the euro (daily, or monthly averages) |
-| Exchange rates | `list_exchange_rates()` | Currency codes, and when each one ended (no download needed) |
-| Macro | `ecb_gdp()` | Quarterly euro area real GDP in EUR millions (chain-linked volumes, seasonally adjusted) |
-| Macro | `ecb_unemployment()` | Monthly euro area harmonised unemployment rate (%) |
-| Macro | `ecb_government_debt()` | Annual euro area government debt (% of GDP) |
-| Financial markets | `ecb_yield_curve(tenor)` | Spot yields on AAA-rated euro area government bonds, 3 months to 30 years (daily) |
-| Financial markets | `ecb_money_supply(aggregate)` | M1, M2, or M3 in EUR millions (monthly, not seasonally adjusted) |
-| Generic | `ecb_get(dataflow, key)` | Any ECB dataflow, by key |
-| Generic | `list_ecb_dataflows()` | All available dataflows |
-| Cache | `clear_cache()` | Deletes all locally cached ECB files |
-
-Every download function takes `from` and `to`: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`), day (`"2024-03-15"`) or `Date`.
-
----
+This page describes the development version. The [change
+log](https://charlescoverdale.github.io/readecb/news/) lists what
+differs from the version on CRAN, where `ecb_lending_rates()` returns
+the wrong series.
 
 ## Examples
 
-### 1. What has the ECB done to interest rates since the inflation shock?
+Prices rise, the ECB acts, and borrowers feel it. Each example takes the
+next step.
 
-The rates come back for every day. Keep the days they changed:
-
+### 1. Is inflation back at 2 per cent?
 
 ``` r
 library(readecb)
 
-rates <- ecb_policy_rates(from = "2022")
-deposit <- subset(rates, rate == "Deposit facility rate")
-changes <- deposit[c(TRUE, diff(deposit$value) != 0), c("date", "value")]
-print(changes, row.names = FALSE)
-#>        date value
-#>  2022-01-01 -0.50
-#>  2022-07-27  0.00
-#>  2022-09-14  0.75
-#>  2022-11-02  1.50
-#>  2022-12-21  2.00
-#>  2023-02-08  2.50
-#>  2023-03-22  3.00
-#>  2023-05-10  3.25
-#>  2023-06-21  3.50
-#>  2023-08-02  3.75
-#>  2023-09-20  4.00
-#>  2024-06-12  3.75
-#>  2024-09-18  3.50
-#>  2024-10-23  3.25
-#>  2024-12-18  3.00
-#>  2025-02-05  2.75
-#>  2025-03-12  2.50
-#>  2025-04-23  2.25
-#>  2025-06-11  2.00
-#>  2026-06-17  2.25
-#>  2026-09-16  2.50
-#>  2026-12-23  2.75
+inflation <- ecb_hicp(from = "2019", to = "2026-11")
+
+par(mar = c(2.5, 4, 2.5, 1), las = 1, bty = "l")
+plot(inflation$date, inflation$value, type = "l", lwd = 2, col = "#1f4e79",
+     ylim = c(-2, 12), yaxs = "i", xlab = "", ylab = "Per cent")
+abline(h = 2, lty = 2, col = "#c0504d")
+text(as.Date("2019-01-01"), 2, "Target", pos = 3, offset = 0.3, col = "#c0504d")
+title("Annual inflation in the euro area", adj = 0, font.main = 1)
 ```
 
-### 2. How has the euro moved against the dollar?
+<img src="man/figures/README-inflation-1.png" alt="Line chart of annual inflation in the euro area from January 2019 to November 2026, with the ECB's target of 2 per cent"  />
 
+It was, and then it left again. Inflation peaked at 10.6 per cent in
+October 2022, fell to 1.7 by January 2026, and was 3.7 in November 2026.
 
-``` r
-fx <- ecb_exchange_rate("USD", from = "2020")
-head(fx)
-#>         date currency    value
-#> 1 2020-01-01      USD 1.110036
-#> 2 2020-02-01      USD 1.090500
-#> 3 2020-03-01      USD 1.106341
-#> 4 2020-04-01      USD 1.086190
-#> 5 2020-05-01      USD 1.090185
-#> 6 2020-06-01      USD 1.125459
-
-# Several currencies at once
-fx_multi <- ecb_exchange_rate(c("USD", "GBP", "JPY"), from = "2024")
-aggregate(value ~ currency, fx_multi, function(x) c(first = x[1], latest = x[length(x)]))
-#>   currency value.first value.latest
-#> 1      GBP   0.8587309    0.8353171
-#> 2      JPY 159.4581818  175.9100000
-#> 3      USD   1.0905136    1.1063524
-```
-
-### 3. Is eurozone inflation back to 2%?
-
+### 2. Where is it highest?
 
 ``` r
-hicp <- ecb_hicp(from = "2020")
-tail(hicp, 3)
+euro_area <- c("AT", "BE", "BG", "CY", "DE", "EE", "ES", "FI", "FR", "GR", "HR",
+               "IE", "IT", "LT", "LU", "LV", "MT", "NL", "PT", "SI", "SK")
+
+now <- ecb_hicp(euro_area, from = "2026-11", to = "2026-11")
+now <- now[order(-now$value), ]
+head(now, 3)
 #>          date country value
-#> 81 2026-09-01      U2   3.8
-#> 82 2026-10-01      U2   4.0
-#> 83 2026-11-01      U2   3.7
-
-# Countries side by side
-hicp_countries <- ecb_hicp(c("DE", "FR", "IT", "ES"), from = "2024")
-latest <- subset(hicp_countries, date == max(date))
-print(latest, row.names = FALSE)
-#>        date country value
-#>  2026-11-01      DE   2.7
-#>  2026-11-01      ES   4.1
-#>  2026-11-01      FR   3.1
-#>  2026-11-01      IT   5.6
+#> 3  2026-11-01      BG   6.0
+#> 14 2026-11-01      LT   6.0
+#> 13 2026-11-01      IT   5.6
+tail(now, 3)
+#>          date country value
+#> 5  2026-11-01      DE   2.7
+#> 17 2026-11-01      MT   2.4
+#> 21 2026-11-01      SK   2.2
 ```
 
-### 4. What do borrowers pay?
+In Bulgaria and Lithuania, at 6.0 per cent in November 2026. Slovakia
+had the lowest, at 2.2. The ECB has one interest rate for both.
 
-These are the ECB's cost-of-borrowing indicators, the figures in its monthly press release.
+### 3. What did the ECB do, and did borrowers notice?
 
+The deposit facility rate is what the ECB pays banks on money they leave
+with it overnight, and the one it now steers by.
 
 ``` r
-mortgages <- ecb_mortgage_rates(from = "2020")
-companies <- ecb_lending_rates(from = "2020")
-tail(merge(mortgages, companies, by = c("date", "country"), suffixes = c("_mortgage", "_company")), 3)
-#>          date country value_mortgage value_company
-#> 80 2026-08-01      U2           3.60          3.77
-#> 81 2026-09-01      U2           3.62          3.90
-#> 82 2026-10-01      U2           3.71          3.91
+policy    <- ecb_policy_rates(from = "2019", to = "2026-10")
+deposit   <- policy[policy$rate == "Deposit facility rate", ]
+mortgages <- ecb_mortgage_rates(from = "2019", to = "2026-10")
+companies <- ecb_lending_rates(from = "2019", to = "2026-10")
+
+par(mar = c(2.5, 4, 2.5, 1), las = 1, bty = "l")
+plot(deposit$date, deposit$value, type = "s", lwd = 2, col = "grey40",
+     ylim = c(-1, 7), yaxs = "i", xlab = "", ylab = "Per cent a year")
+lines(mortgages$date, mortgages$value, lwd = 2, col = "#c0504d")
+lines(companies$date, companies$value, lwd = 2, col = "#1f4e79")
+legend("topleft", c("Companies, new loans", "Households, new mortgages", "ECB deposit rate"),
+       lwd = 2, col = c("#1f4e79", "#c0504d", "grey40"), bty = "n")
+title("The ECB's rate and what borrowers pay", adj = 0, font.main = 1)
 ```
 
-### 5. What is the 10-year government bond yield?
+<img src="man/figures/README-borrowing-1.png" alt="Line chart of the ECB's deposit rate and the cost of borrowing for home buyers and companies in the euro area, from January 2019 to October 2026"  />
 
+They did, but not all the same. Between January 2022 and October 2023
+the ECB raised its rate from -0.50 to 4.00 per cent. New loans to
+companies went from 1.43 to 5.28, and new mortgages only from 1.33 to
+3.92.
+
+### 4. What does a mortgage cost in each country?
 
 ``` r
-yields <- ecb_yield_curve(c("2Y", "10Y"), from = "2024")
-subset(yields, date == max(date))
-#>            date tenor    value
-#> 761  2026-12-23    2Y 3.026665
-#> 1522 2026-12-23   10Y 3.295330
+homes <- ecb_mortgage_rates(euro_area, from = "2026-10", to = "2026-10")
+homes <- homes[order(homes$value), ]
+
+par(mar = c(4, 3, 2.5, 2), las = 1)
+bars <- barplot(homes$value, names.arg = homes$country, horiz = TRUE, border = NA,
+                col = "#1f4e79", xlim = c(0, 5), xlab = "Per cent a year", cex.names = 0.8)
+text(homes$value, bars, formatC(homes$value, format = "f", digits = 2), pos = 4, cex = 0.8, xpd = TRUE)
+title("Average rate on new mortgages, October 2026", adj = 0, font.main = 1)
 ```
 
-These are zero-coupon spot rates from the ECB's fitted curve for bonds rated AAA. A quoted yield to maturity is slightly different.
+<img src="man/figures/README-countries-1.png" alt="Bar chart of the average rate on new mortgages in the 21 countries of the euro area in October 2026"  />
 
-### 6. Access any ECB dataset directly
+From 1.86 per cent in Malta to 4.55 in Latvia. A home buyer in Germany
+paid 4.26, and one in France 3.23. The average mixes loans with short
+and long fixes, so part of a difference can be the mix.
 
+### 5. What does the yield curve say?
+
+The yield curve shows what governments with the best credit rating pay
+to borrow, by the length of the loan.
 
 ``` r
-flows <- list_ecb_dataflows()
-nrow(flows)
-#> [1] 106
-flows[grepl("lending|interest", flows$name, ignore.case = TRUE), ]
-#>    dataflow_id                           name
-#> 4          BLS Bank Lending Survey Statistics
-#> 43         IRS       Interest rate statistics
-#> 48         MIR   MFI Interest Rate Statistics
-#> 81         RIR          Retail Interest Rates
+curve <- ecb_yield_curve(c("3M", "2Y", "5Y", "10Y", "30Y"), from = "2026-12-24", to = "2026-12-24")
+curve
+#>         date tenor    value
+#> 1 2026-12-24    3M 2.841933
+#> 2 2026-12-24    2Y 3.022015
+#> 3 2026-12-24    5Y 3.040270
+#> 4 2026-12-24   10Y 3.299950
+#> 5 2026-12-24   30Y 3.673430
 ```
 
-`ecb_get()` fetches any of them by dataflow and key. The page of each series at [data.ecb.europa.eu](https://data.ecb.europa.eu) shows its key.
+It slopes up: 2.84 per cent for three months, and 3.67 for 30 years. For
+any other series, find its key on the [Data
+Portal](https://data.ecb.europa.eu) and use `ecb_get()`.
 
+## Functions
 
-``` r
-# M3, seasonally adjusted
-m3 <- ecb_get("BSI", "M.U2.Y.V.M30.X.1.U2.2300.Z01.E", from = "2024")
-tail(m3[c("KEY", "TIME_PERIOD", "OBS_VALUE")], 3)
-#>                                   KEY TIME_PERIOD OBS_VALUE
-#> 32 BSI.M.U2.Y.V.M30.X.1.U2.2300.Z01.E  2026-08-01  17661800
-#> 33 BSI.M.U2.Y.V.M30.X.1.U2.2300.Z01.E  2026-09-01  17717521
-#> 34 BSI.M.U2.Y.V.M30.X.1.U2.2300.Z01.E  2026-10-01  17764067
-```
+### Interest rates
 
----
+| Function | What you get | From |
+|----|----|----|
+| `ecb_policy_rates()` | The ECB’s three key rates, for every day | 1999 |
+| `ecb_estr()` | The euro short-term rate, which banks pay to borrow overnight | October 2019 |
+| `ecb_euribor()` | Euribor for 1, 3, 6 and 12 months, as monthly averages | 1994, five years before Euribor itself |
+| `ecb_yield_curve()` | Yields of government bonds rated AAA, from 3 months to 30 years, daily | September 2004 |
 
-## Caching
+### Borrowing and money
 
-Data is cached locally in `tools::R_user_dir("readecb", "cache")` on first download. Subsequent calls with the same parameters return from the cache for 24 hours, after which the series is fetched again so that new releases and revisions come through. Set `options(readecb.cache_ttl = 168)` to keep cached data for a week, or any other number of hours.
+| Function | What you get | From |
+|----|----|----|
+| `ecb_mortgage_rates()` | What households pay on new loans to buy a home, by country and month | 2003 |
+| `ecb_lending_rates()` | What companies pay on new loans, by country and month | 2003 |
+| `ecb_money_supply()` | M1, M2 and M3 in EUR million, by month | 1980 |
 
-To force a fresh download, pass `cache = FALSE`. To clear the entire cache, call `clear_cache()`.
+### Prices and exchange rates
 
----
+| Function | What you get | From |
+|----|----|----|
+| `ecb_hicp()` | Inflation and the consumer price index, for the euro area and each EU country, by month | 1996 |
+| `ecb_exchange_rate()` | What one euro buys in 29 currencies, and in 15 that have ended or are no longer published, by day or month | 1999 |
+
+### Any series, and saved files
+
+| Function               | What you get                              |
+|------------------------|-------------------------------------------|
+| `ecb_get()`            | Any series on the Data Portal, by its key |
+| `list_ecb_dataflows()` | The ECB’s 106 datasets                    |
+| `clear_cache()`        | Deletes the files the package has saved   |
+
+### Good to know
+
+- **Which euro area.** `"U2"` is what the ECB calls “Euro area (changing
+  composition)”: the countries that used the euro at the time. For
+  inflation, `ecb_hicp("I10")` is the 21 of today in every year since
+  1999
+- **Country codes** are the usual two letters. Greece is `"GR"`
+- **Weekends and holidays** have no exchange rate, yield or short-term
+  rate, so those days are not in the table. The key rates have every day
+- **The season.** The money supply and the price index are not adjusted
+  for it. The help page of `ecb_money_supply()` has the key of the
+  adjusted M3
+- **Company loans** count overdrafts, and leave out banks and other
+  financial firms. Consumer loans are not in either borrowing function
+- **Saved files.** Downloads are kept in
+  `tools::R_user_dir("readecb", "cache")` for 24 hours. `cache = FALSE`
+  downloads again, `options(readecb.cache_ttl = 168)` keeps them for a
+  week, and `options(readecb.cache_dir = "path")` saves elsewhere
+- **When the site is down,** you get the saved copy and a warning with
+  its date
+- **Many requests in a row** make the ECB block a connection for a
+  while, so the package sends five at once at most, and then one every
+  two seconds. Ask for several countries in one call
+
+## Academic references
+
+- Altavilla, C., Brugnolini, L., Gürkaynak, R. S., Motto, R. and
+  Ragusa, G. (2019). Measuring euro area monetary policy. *Journal of
+  Monetary Economics*, 108, 162-179.
+  [doi:10.1016/j.jmoneco.2019.08.016](https://doi.org/10.1016/j.jmoneco.2019.08.016).
+  How the yield curve moves when the ECB announces a decision and when
+  it explains it. Comes with a public database of price changes on those
+  days.
+- European Central Bank (2013). Assessing the retail bank interest rate
+  pass-through in the euro area at times of financial fragmentation.
+  *Monthly Bulletin*, August 2013.
+  [ECB](https://www.ecb.europa.eu/pub/pdf/mobu/mb201308en.pdf). The
+  source of the cost-of-borrowing indicators in `ecb_mortgage_rates()`
+  and `ecb_lending_rates()`, and a study of why low policy rates did not
+  reach borrowers in every country.
+- Svensson, L. E. O. (1994). Estimating and interpreting forward
+  interest rates: Sweden 1992-1994. *NBER Working Paper* 4871.
+  [doi:10.3386/w4871](https://doi.org/10.3386/w4871). The type of curve
+  that the ECB fits, and how to read market expectations from it.
 
 ## Related packages
 
-| Package | Description |
-|---|---|
-| [`boe`](https://github.com/charlescoverdale/boe) | Bank of England data (peer central bank) |
-| [`fred`](https://github.com/charlescoverdale/fred) | US Federal Reserve (FRED) data |
-| [`readoecd`](https://github.com/charlescoverdale/readoecd) | OECD international data |
-| [`yieldcurves`](https://github.com/charlescoverdale/yieldcurves) | Yield curve fitting (Nelson-Siegel, Svensson) |
-| [`mpshock`](https://github.com/charlescoverdale/mpshock) | Monetary policy shock series |
-| [`inflationkit`](https://github.com/charlescoverdale/inflationkit) | Inflation analysis (decomposition, persistence, Phillips curve) |
-| [`nowcast`](https://github.com/charlescoverdale/nowcast) | Economic nowcasting (bridge equations) |
-| [`readimf`](https://github.com/charlescoverdale/readimf) | IMF data (IFS, WEO, COFER, Direction of Trade) |
+| Package | What it adds |
+|----|----|
+| [boe](https://github.com/charlescoverdale/boe) | The same kind of data from the Bank of England |
+| [fred](https://github.com/charlescoverdale/fred) | US data from the Federal Reserve Bank of St. Louis |
+| [readoecd](https://github.com/charlescoverdale/readoecd) | Growth, inflation, unemployment and tax in the 38 members of the OECD |
+| [readimf](https://github.com/charlescoverdale/readimf) | Data from the International Monetary Fund |
+| [yieldcurves](https://github.com/charlescoverdale/yieldcurves) | Fit your own yield curves |
+| [inflationkit](https://github.com/charlescoverdale/inflationkit) | Take inflation apart |
+| [eurostat](https://CRAN.R-project.org/package=eurostat) | Growth, jobs, public debt and everything else from Eurostat |
+| [ecb](https://CRAN.R-project.org/package=ecb) | The ECB’s Data Portal by key |
+| [bbk](https://CRAN.R-project.org/package=bbk) | More than twenty central banks by key |
 
----
+## Licence
 
-## Issues
+The package is under the MIT licence. The ECB’s statistics may be
+[reused free of
+charge](https://www.ecb.europa.eu/stats/ecb_statistics/governance_and_quality_framework/html/usage_policy.en.html)
+if you leave them unchanged and quote the source:
 
-Please report bugs or requests at <https://github.com/charlescoverdale/readecb/issues>.
+> Source: ECB statistics.
+
+If you work something out from them, the ECB’s
+[terms](https://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html)
+ask you to say so. The free reuse does not cover data from others.
+Euribor belongs to the [European Money Markets
+Institute](https://www.emmi-benchmarks.eu/terms-of-use/) and reaches the
+ECB from Refinitiv, so ask before you republish it. Inflation is from
+Eurostat, which [allows
+reuse](https://ec.europa.eu/eurostat/help/copyright-notice) with its
+name as the source. All figures and charts on this page come from the
+ECB, and those of inflation from Eurostat.
+
+This package is not made or endorsed by the ECB. Please report problems
+at [GitHub Issues](https://github.com/charlescoverdale/readecb/issues).
 
 ## Keywords
 
-European Central Bank, ECB, euro area, interest rates, EURIBOR, ESTR, HICP, inflation, exchange rates, yield curve, money supply, GDP, unemployment, government debt, monetary policy, R package
+European Central Bank, ECB, euro area, interest rates, deposit facility
+rate, Euribor, ESTR, mortgage rates, cost of borrowing, inflation, HICP,
+yield curve, exchange rates, money supply, monetary policy

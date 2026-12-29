@@ -1,43 +1,82 @@
-#' Fetch any ECB dataflow
+#' Any series of the European Central Bank, by its key
 #'
-#' Fetches any of the ECB's data by dataflow and key. [list_ecb_dataflows()]
-#' lists the dataflows. The key has one code for each dimension, separated by
-#' dots. Leave a dimension empty for all its values, and join several with `+`.
-#' The key of every series is on its page at <https://data.ecb.europa.eu>.
+#' [list_ecb_dataflows()] lists the ECB's datasets, which it calls dataflows. The
+#' key of every series is on its page at <https://data.ecb.europa.eu>. It has one
+#' code for each dimension, separated by dots. Join several codes with `+`, or
+#' leave a place empty for all of them: `"M..EUR.SP00.A"` is every currency.
 #'
-#' @param dataflow Character. The dataflow identifier (e.g. `"EXR"`, `"FM"`).
-#' @param key Character. The SDMX dimension key (e.g.
-#'   `"M.USD.EUR.SP00.A"`).
-#' @param from,to Optional first and last period: a year (`"2024"`), quarter
-#'   (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`.
-#'   Both ends are included.
-#' @param cache Logical. Use cached data if available (default `TRUE`).
+#' @param dataflow The dataflow, such as `"EXR"`.
+#' @param key The key without the dataflow in front, such as
+#'   `"M.USD.EUR.SP00.A"`.
+#' @param from,to First and last period: a year (`"2024"`), quarter (`"2024-Q1"`),
+#'   month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are
+#'   included. The default, `NULL`, is everything there is.
+#' @param cache Use a copy saved in the last 24 hours, if there is one? `FALSE`
+#'   downloads again and saves nothing.
 #'
-#' @return A data frame with one row per observation. `TIME_PERIOD` is the first
-#'   day of each period, as a `Date`, and `OBS_VALUE` is numeric. The other
-#'   columns are the dimensions of the dataflow, as text.
+#' @return A data frame with one row for each observation and the ECB's own
+#'   columns. `TIME_PERIOD` is a `Date`, the first day of the period, and
+#'   `OBS_VALUE` a number, `NA` where the ECB gives none. The rest are codes, as
+#'   text. If the ECB has nothing in the range, the table is empty, there is a
+#'   warning, and the columns are `KEY`, `TIME_PERIOD` and `OBS_VALUE`.
 #'
-#' @family data access
+#' @export
+#' @examples
+#' \donttest{
+#' op <- options(readecb.cache_dir = tempdir())
+#' # M3 adjusted for the season, as in the ECB's press releases
+#' try(ecb_get("BSI", "M.U2.Y.V.M30.X.1.U2.2300.Z01.E", from = "2024"))
+#' options(op)
+#' }
+ecb_get <- function(dataflow, key, from = NULL, to = NULL, cache = TRUE) {
+  check_code(dataflow, "dataflow", "EXR")
+  check_code(key, "key", "M.USD.EUR.SP00.A")
+  ecb_data(dataflow, key, from, to, cache)
+}
+
+
+#' The datasets of the European Central Bank
+#'
+#' The ECB calls them dataflows. Use the code in [ecb_get()], or put it after
+#' `https://data.ecb.europa.eu/data/datasets/` to see the series in it.
+#'
+#' @inheritParams ecb_get
+#'
+#' @return A data frame with one row for each dataflow, and the columns
+#'   `dataflow_id` (its code) and `name` (`NA` if the ECB gives none).
+#'
 #' @export
 #' @examples
 #' \donttest{
 #' op <- options(readecb.cache_dir = tempdir())
 #' try({
-#'   # Fetch EUR/USD monthly exchange rate
-#'   ecb_get("EXR", "M.USD.EUR.SP00.A", from = "2024-01")
+#'   flows <- list_ecb_dataflows()
+#'   flows[grepl("bank", flows$name, ignore.case = TRUE), ]
 #' })
 #' options(op)
 #' }
-ecb_get <- function(dataflow, key, from = NULL, to = NULL, cache = TRUE) {
-  cli::cli_progress_step("Fetching {dataflow} data")
-  df <- ecb_fetch(dataflow, key, from = from, to = to, cache = cache)
-  cli::cli_progress_done()
+list_ecb_dataflows <- function(cache = TRUE) {
+  check_flag(cache, "cache")
+  pattern <- "<([A-Za-z]+:)?Dataflow [^>]*>.*?</([A-Za-z]+:)?Dataflow>"
+  lines <- ecb_download(paste0(ECB_API, "dataflow/ECB"), "dataflows.xml", cache, check = function(x) {
+    if (!grepl(pattern, paste(x, collapse = " "), perl = TRUE)) {
+      no_reply("the reply is not a list of dataflows", paste("Please report it at", ECB_ISSUES))
+    }
+  }, unknown = list(reason = "the list of dataflows is not there any more (HTTP 404)",
+                    advice = paste("Please report it at", ECB_ISSUES)))
+  if (!any(nzchar(lines))) layout_error("The list of dataflows is empty.")
+  xml   <- paste(lines, collapse = " ")
+  flows <- regmatches(xml, gregexpr(pattern, xml, perl = TRUE))[[1L]]
 
-  period <- df$TIME_PERIOD
-  df$TIME_PERIOD <- parse_ecb_date(period)
-  if (anyNA(df$TIME_PERIOD)) {
-    odd <- unique(period[is.na(df$TIME_PERIOD)])
-    cli::cli_warn("Could not turn {length(odd)} period{?s} into {?a date/dates}: {.val {odd}}.")
+  # The name is looked for inside its own dataflow, so one without a name does
+  # not take the next one's.
+  first <- function(pattern) {
+    found <- regmatches(flows, regexec(pattern, flows, perl = TRUE))
+    vapply(found, function(x) if (length(x) > 0L) x[length(x)] else NA_character_, "")
   }
-  df
+  name <- first("<([A-Za-z]+:)?Name(?: [^>]*)?>([^<]*)<")
+  for (x in list(c("&lt;", "<"), c("&gt;", ">"), c("&quot;", "\""), c("&apos;", "'"), c("&amp;", "&"))) {
+    name <- gsub(x[1L], x[2L], name, fixed = TRUE)
+  }
+  data.frame(dataflow_id = first("^<[^>]*\\sid=\"([^\"]+)\""), name = trimws(name), stringsAsFactors = FALSE)
 }

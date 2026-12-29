@@ -1,6 +1,6 @@
 # readecb
 
-> Provides clean, tidy access to statistical data published by the 'European Central Bank' ('ECB') via the 'ECB Data Portal' API. Install with `install.packages("readecb")`.
+> Downloads statistics published by the 'European Central Bank' (https://data.ecb.europa.eu) as data frames, without the need to know its series keys. Covers its policy rates, 'Euribor' and the euro short-term rate, the government bond yield curve, what households and companies pay to borrow in each country of the euro area, inflation, the money supply and exchange rates. Any other series can be downloaded by its key. Downloads are saved and used again. Install with `install.packages("readecb")`.
 
 Full API reference (for agents): https://raw.githubusercontent.com/charlescoverdale/readecb/main/llms-full.txt
 
@@ -8,26 +8,21 @@ Version: 0.1.5.9000. License: MIT.
 
 ## Functions
 
-- [`clear_cache()`](https://charlescoverdale.github.io/readecb/reference/clear_cache.html): Clear the readecb cache
-- [`ecb_estr()`](https://charlescoverdale.github.io/readecb/reference/ecb_estr.html): Euro short-term rate (ESTR)
-- [`ecb_euribor()`](https://charlescoverdale.github.io/readecb/reference/ecb_euribor.html): EURIBOR interbank lending rates
-- [`ecb_exchange_rate()`](https://charlescoverdale.github.io/readecb/reference/ecb_exchange_rate.html): Euro exchange rates
-- [`ecb_gdp()`](https://charlescoverdale.github.io/readecb/reference/ecb_gdp.html): Euro area GDP
-- [`ecb_get()`](https://charlescoverdale.github.io/readecb/reference/ecb_get.html): Fetch any ECB dataflow
-- [`ecb_government_debt()`](https://charlescoverdale.github.io/readecb/reference/ecb_government_debt.html): Euro area government debt-to-GDP ratio
-- [`ecb_hicp()`](https://charlescoverdale.github.io/readecb/reference/ecb_hicp.html): Harmonised Index of Consumer Prices (HICP)
-- [`ecb_lending_rates()`](https://charlescoverdale.github.io/readecb/reference/ecb_lending_rates.html): Lending interest rates to non-financial corporations
-- [`ecb_money_supply()`](https://charlescoverdale.github.io/readecb/reference/ecb_money_supply.html): Euro area monetary aggregates
-- [`ecb_mortgage_rates()`](https://charlescoverdale.github.io/readecb/reference/ecb_mortgage_rates.html): Mortgage interest rates
-- [`ecb_policy_rates()`](https://charlescoverdale.github.io/readecb/reference/ecb_policy_rates.html): ECB policy interest rates
-- [`ecb_unemployment()`](https://charlescoverdale.github.io/readecb/reference/ecb_unemployment.html): Euro area unemployment rate
-- [`ecb_yield_curve()`](https://charlescoverdale.github.io/readecb/reference/ecb_yield_curve.html): Euro area government bond yield curve
-- [`list_ecb_dataflows()`](https://charlescoverdale.github.io/readecb/reference/list_ecb_dataflows.html): List available ECB dataflows
-- [`list_exchange_rates()`](https://charlescoverdale.github.io/readecb/reference/list_exchange_rates.html): List available exchange rate currencies
+- [`clear_cache()`](https://charlescoverdale.github.io/readecb/reference/clear_cache.html): Delete the saved copies of ECB data
+- [`ecb_estr()`](https://charlescoverdale.github.io/readecb/reference/ecb_estr.html): The euro short-term rate (ESTR)
+- [`ecb_euribor()`](https://charlescoverdale.github.io/readecb/reference/ecb_euribor.html): Euribor, by month
+- [`ecb_exchange_rate()`](https://charlescoverdale.github.io/readecb/reference/ecb_exchange_rate.html): Exchange rates of the euro
+- [`ecb_get()`](https://charlescoverdale.github.io/readecb/reference/ecb_get.html): Any series of the European Central Bank, by its key
+- [`ecb_hicp()`](https://charlescoverdale.github.io/readecb/reference/ecb_hicp.html): Inflation in the euro area and each country of the EU
+- [`ecb_lending_rates()`](https://charlescoverdale.github.io/readecb/reference/ecb_lending_rates.html): What companies pay to borrow
+- [`ecb_money_supply()`](https://charlescoverdale.github.io/readecb/reference/ecb_money_supply.html): The money supply of the euro area
+- [`ecb_mortgage_rates()`](https://charlescoverdale.github.io/readecb/reference/ecb_mortgage_rates.html): What a new mortgage costs
+- [`ecb_policy_rates()`](https://charlescoverdale.github.io/readecb/reference/ecb_policy_rates.html): The three key interest rates of the European Central Bank
+- [`ecb_yield_curve()`](https://charlescoverdale.github.io/readecb/reference/ecb_yield_curve.html): The yield curve of euro area government bonds rated AAA
+- [`list_ecb_dataflows()`](https://charlescoverdale.github.io/readecb/reference/list_ecb_dataflows.html): The datasets of the European Central Bank
 
 ## Documentation
 
 - [Full reference](https://charlescoverdale.github.io/readecb/reference/)
 - [GitHub](https://github.com/charlescoverdale/readecb)
 - [CRAN](https://CRAN.R-project.org/package=readecb)
-

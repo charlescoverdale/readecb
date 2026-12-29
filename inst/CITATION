@@ -1,6 +1,6 @@
 bibentry(
   bibtype = "Manual",
-  title   = "readecb: Access European Central Bank Data",
+  title   = "readecb: Download European Central Bank Data",
   author  = person("Charles", "Coverdale"),
   year    = "2026",
   note    = paste("R package version", meta$Version),

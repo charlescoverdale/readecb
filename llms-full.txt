@@ -1,6 +1,6 @@
 # readecb: full API reference
 
-> Provides clean, tidy access to statistical data published by the 'European Central Bank' ('ECB') via the 'ECB Data Portal' API.
+> Downloads statistics published by the 'European Central Bank' as data frames, without the need to know its series keys.
 
 - Version: 0.1.5.9000
 - Install: `install.packages("readecb")`
@@ -15,9 +15,9 @@ function with its signature, arguments, return value, and example.
 
 ## `clear_cache()`
 
-**Clear the readecb cache**
+**Delete the saved copies of ECB data**
 
-Deletes all locally cached ECB data files. The next call to any data function will re-download from the ECB Data Portal.
+Downloads are saved in `tools::R_user_dir("readecb", "cache")`, or in the folder set with `options(readecb.cache_dir = )`, and used again for 24 hours. `options(readecb.cache_ttl = )` changes the number of hours. In a folder of your own, only files that readecb saved are deleted.
 
 **Usage**
 
@@ -27,7 +27,7 @@ clear_cache()
 
 **Returns**
 
-Invisible `NULL`.
+The number of files deleted, invisibly.
 
 **Example**
 
@@ -41,9 +41,9 @@ options(op)
 
 ## `ecb_estr()`
 
-**Euro short-term rate (ESTR)**
+**The euro short-term rate (ESTR)**
 
-Returns the euro short-term rate (ESTR), the ECB's benchmark overnight interest rate, for each trading day since 1 October 2019. It replaced EONIA.
+What banks in the euro area pay to borrow overnight without security, for each trading day since 1 October 2019.
 
 **Usage**
 
@@ -53,23 +53,18 @@ ecb_estr(from = NULL, to = NULL, cache = TRUE)
 
 **Arguments**
 
-- `from, to`: Optional first and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included.
-- `cache`: Logical. Use cached data if available (default `TRUE`).
+- `from, to`: First and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included. The default, `NULL`, is everything there is.
+- `cache`: Use a copy saved in the last 24 hours, if there is one? `FALSE` downloads again and saves nothing.
 
 **Returns**
 
-A data frame with columns:
-
-- `date`: Date.
-- `value`: Numeric. Rate in percent per annum.
+A data frame with the columns `date` and `value`, in per cent a year.
 
 **Example**
 
 ```r
 op <- options(readecb.cache_dir = tempdir())
-try({
-  ecb_estr(from = "2024-01")
-})
+try(ecb_estr(from = "2024-01"))
 options(op)
 ```
 
@@ -77,9 +72,9 @@ options(op)
 
 ## `ecb_euribor()`
 
-**EURIBOR interbank lending rates**
+**Euribor, by month**
 
-Returns the monthly average of EURIBOR (Euro Interbank Offered Rate) at one or more tenors. EURIBOR is the benchmark rate at which euro area banks lend to each other, and a reference rate for mortgages, loans and derivatives.
+What banks pay to borrow euro without security for one to twelve months, from other banks and large lenders: the average of each month, since January 1994. Euribor itself was first published on 30 December 1998, and the ECB does not say in these series where the figures before that come from.
 
 **Usage**
 
@@ -89,26 +84,19 @@ ecb_euribor(tenor = "3M", from = NULL, to = NULL, cache = TRUE)
 
 **Arguments**
 
-- `tenor`: One or more of `"1M"` (1 month), `"3M"` (default), `"6M"`, or `"12M"`.
-- `from, to`: Optional first and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included.
-- `cache`: Logical. Use cached data if available (default `TRUE`).
+- `tenor`: One or more of `"1M"`, `"3M"` (the default), `"6M"` and `"12M"`.
+- `from, to`: First and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included. The default, `NULL`, is everything there is.
+- `cache`: Use a copy saved in the last 24 hours, if there is one? `FALSE` downloads again and saves nothing.
 
 **Returns**
 
-A data frame with columns:
-
-- `date`: Date. First day of the month.
-- `tenor`: Character. EURIBOR maturity.
-- `value`: Numeric. Rate in percent per annum.
+A data frame with the columns `date` (the first day of the month), `tenor` and `value`, in per cent a year.
 
 **Example**
 
 ```r
 op <- options(readecb.cache_dir = tempdir())
-try({
-  ecb_euribor("3M", from = "2022-01")
-  ecb_euribor(c("1M", "3M", "6M", "12M"), from = "2024-01")
-})
+try(ecb_euribor(c("3M", "12M"), from = "2024"))
 options(op)
 ```
 
@@ -116,9 +104,9 @@ options(op)
 
 ## `ecb_exchange_rate()`
 
-**Euro exchange rates**
+**Exchange rates of the euro**
 
-Returns the ECB's exchange rates for one or more currencies against the euro: the average of the month, or the rate at 14:15 Central European Time on each trading day.
+How much of a currency one euro buys: the ECB's reference rate of each trading day, or the average of each month, since January 1999. Some currencies start in 2000. The ECB publishes the rates for information, and strongly discourages using them for transactions.
 
 **Usage**
 
@@ -134,63 +122,20 @@ ecb_exchange_rate(
 
 **Arguments**
 
-- `currency`: Character vector of ISO 4217 currency codes (e.g. `"USD"`, `"GBP"`). Use `list_exchange_rates()` to see available currencies.
-- `frequency`: One of `"monthly"` (default) or `"daily"`.
-- `from, to`: Optional first and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included.
-- `cache`: Logical. Use cached data if available (default `TRUE`).
+- `currency`: One or more three-letter codes, such as `"USD"` (the default) or `"GBP"`. They are listed below.
+- `frequency`: `"monthly"` (the default) or `"daily"`.
+- `from, to`: First and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included. The default, `NULL`, is everything there is.
+- `cache`: Use a copy saved in the last 24 hours, if there is one? `FALSE` downloads again and saves nothing.
 
 **Returns**
 
-A data frame with columns:
-
-- `date`: Date.
-- `currency`: Character. ISO currency code.
-- `value`: Numeric. Units of foreign currency per euro.
+A data frame with the columns `date` (for monthly averages, the first day of the month), `currency` and `value`: units of the currency for one euro. There are no rates at weekends and on days when the ECB is closed.
 
 **Example**
 
 ```r
 op <- options(readecb.cache_dir = tempdir())
-try({
-  ecb_exchange_rate("USD", from = "2024-01")
-  ecb_exchange_rate(c("USD", "GBP", "JPY"), from = "2024-01")
-})
-options(op)
-```
-
----
-
-## `ecb_gdp()`
-
-**Euro area GDP**
-
-Returns quarterly real GDP for the euro area from the ECB's national accounts dataset (MNA). The figures are adjusted for seasons and working days, and cover the 21 countries that use the euro now over the whole period.
-
-**Usage**
-
-```r
-ecb_gdp(from = NULL, to = NULL, cache = TRUE)
-```
-
-**Arguments**
-
-- `from, to`: Optional first and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included.
-- `cache`: Logical. Use cached data if available (default `TRUE`).
-
-**Returns**
-
-A data frame with columns:
-
-- `date`: Date. First day of the quarter.
-- `value`: Numeric. GDP in the quarter in millions of euros (chain-linked volumes). It is not at an annual rate.
-
-**Example**
-
-```r
-op <- options(readecb.cache_dir = tempdir())
-try({
-  ecb_gdp(from = "2020")
-})
+try(ecb_exchange_rate(c("USD", "GBP"), from = "2024"))
 options(op)
 ```
 
@@ -198,9 +143,9 @@ options(op)
 
 ## `ecb_get()`
 
-**Fetch any ECB dataflow**
+**Any series of the European Central Bank, by its key**
 
-Fetches any of the ECB's data by dataflow and key. `list_ecb_dataflows()` lists the dataflows. The key has one code for each dimension, separated by dots. Leave a dimension empty for all its values, and join several with `+`. The key of every series is on its page at https://data.ecb.europa.eu.
+`list_ecb_dataflows()` lists the ECB's datasets, which it calls dataflows. The key of every series is on its page at https://data.ecb.europa.eu. It has one code for each dimension, separated by dots. Join several codes with `+`, or leave a place empty for all of them: `"M..EUR.SP00.A"` is every currency.
 
 **Usage**
 
@@ -210,59 +155,21 @@ ecb_get(dataflow, key, from = NULL, to = NULL, cache = TRUE)
 
 **Arguments**
 
-- `dataflow`: Character. The dataflow identifier (e.g. `"EXR"`, `"FM"`).
-- `key`: Character. The SDMX dimension key (e.g. `"M.USD.EUR.SP00.A"`).
-- `from, to`: Optional first and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included.
-- `cache`: Logical. Use cached data if available (default `TRUE`).
+- `dataflow`: The dataflow, such as `"EXR"`.
+- `key`: The key without the dataflow in front, such as `"M.USD.EUR.SP00.A"`.
+- `from, to`: First and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included. The default, `NULL`, is everything there is.
+- `cache`: Use a copy saved in the last 24 hours, if there is one? `FALSE` downloads again and saves nothing.
 
 **Returns**
 
-A data frame with one row per observation. `TIME_PERIOD` is the first day of each period, as a `Date`, and `OBS_VALUE` is numeric. The other columns are the dimensions of the dataflow, as text.
+A data frame with one row for each observation and the ECB's own columns. `TIME_PERIOD` is a `Date`, the first day of the period, and `OBS_VALUE` a number, `NA` where the ECB gives none. The rest are codes, as text. If the ECB has nothing in the range, the table is empty, there is a warning, and the columns are `KEY`, `TIME_PERIOD` and `OBS_VALUE`.
 
 **Example**
 
 ```r
 op <- options(readecb.cache_dir = tempdir())
-try({
-  # Fetch EUR/USD monthly exchange rate
-  ecb_get("EXR", "M.USD.EUR.SP00.A", from = "2024-01")
-})
-options(op)
-```
-
----
-
-## `ecb_government_debt()`
-
-**Euro area government debt-to-GDP ratio**
-
-Returns the annual general government consolidated gross debt as a percentage of GDP at the end of each year, from the ECB's government finance statistics dataset (GFS). It covers the 21 countries that use the euro now over the whole period.
-
-**Usage**
-
-```r
-ecb_government_debt(from = NULL, to = NULL, cache = TRUE)
-```
-
-**Arguments**
-
-- `from, to`: Optional first and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included.
-- `cache`: Logical. Use cached data if available (default `TRUE`).
-
-**Returns**
-
-A data frame with columns:
-
-- `date`: Date. 1 January of each year.
-- `value`: Numeric. Government debt as a percentage of GDP.
-
-**Example**
-
-```r
-op <- options(readecb.cache_dir = tempdir())
-try({
-  ecb_government_debt(from = "2000")
-})
+# M3 adjusted for the season, as in the ECB's press releases
+try(ecb_get("BSI", "M.U2.Y.V.M30.X.1.U2.2300.Z01.E", from = "2024"))
 options(op)
 ```
 
@@ -270,9 +177,9 @@ options(op)
 
 ## `ecb_hicp()`
 
-**Harmonised Index of Consumer Prices (HICP)**
+**Inflation in the euro area and each country of the EU**
 
-Returns HICP inflation data for one or more euro area countries or country groups. The default is the euro area aggregate (`"U2"`, the euro area in its changing composition: 21 members since Bulgaria joined on 1 January 2026).
+The Harmonised Index of Consumer Prices (HICP), for all goods and services. The national statistics offices and Eurostat work it out in the same way for every country.
 
 **Usage**
 
@@ -288,31 +195,23 @@ ecb_hicp(
 
 **Arguments**
 
-- `country`: Character vector of country codes. Use `"U2"` for the euro area aggregate, or ISO 2-letter codes such as `"DE"` (Germany), `"FR"` (France), `"IT"` (Italy), `"ES"` (Spain).
+- `country`: One or more codes: `"U2"` for the euro area (the default), or a country of the EU, such as `"DE"`. Greece is `"GR"`.
 - `measure`: One of:
-  - `"annual_rate"` (default) -- year-on-year percentage change
-  - `"index"` -- index level (2025 = 100)
-  - `"monthly_rate"` -- month-on-month percentage change. The ECB does not publish this series, so it is computed from the index; the first month of the requested range is therefore dropped.
-- `from, to`: Optional first and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included.
-- `cache`: Logical. Use cached data if available (default `TRUE`).
+  - `"annual_rate"` (the default): change on the same month a year before
+  - `"index"`: the index itself, where the average of 2025 is 100
+  - `"monthly_rate"`: change on the month before. The ECB does not have it, so it is worked out from the index, to one decimal place. It is not adjusted for the season
+- `from, to`: First and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included. The default, `NULL`, is everything there is.
+- `cache`: Use a copy saved in the last 24 hours, if there is one? `FALSE` downloads again and saves nothing.
 
 **Returns**
 
-A data frame with columns:
-
-- `date`: Date. First day of the month.
-- `country`: Character. Country or area code.
-- `value`: Numeric. Inflation rate or index level.
+A data frame with the columns `date` (the first day of the month), `country` and `value`: per cent, or the index.
 
 **Example**
 
 ```r
 op <- options(readecb.cache_dir = tempdir())
-try({
-  ecb_hicp(from = "2020-01")
-  ecb_hicp(c("DE", "FR", "IT"), from = "2023-01")
-  ecb_hicp(measure = "monthly_rate", from = "2025-01")
-})
+try(ecb_hicp(c("U2", "DE", "FR"), from = "2026"))
 options(op)
 ```
 
@@ -320,9 +219,9 @@ options(op)
 
 ## `ecb_lending_rates()`
 
-**Lending interest rates to non-financial corporations**
+**What companies pay to borrow**
 
-Returns the ECB's composite cost-of-borrowing indicator for loans to non-financial corporations: what companies pay on new loans of every length, weighted by a moving average of the amounts lent.
+The average rate that companies, other than banks and other financial firms, pay on overdrafts and on new loans of every size and length. It is the ECB's "composite cost-of-borrowing indicator" for corporations: the rates on each kind of loan, weighted by the amounts lent over the last 24 months. Loans to households are not in it. For those to buy a home, use `ecb_mortgage_rates()`.
 
 **Usage**
 
@@ -332,25 +231,19 @@ ecb_lending_rates(country = "U2", from = NULL, to = NULL, cache = TRUE)
 
 **Arguments**
 
-- `country`: Character vector of country codes: `"U2"` for the euro area (default), or two-letter codes such as `"DE"`, `"FR"`, `"IT"`, `"ES"`.
-- `from, to`: Optional first and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included.
-- `cache`: Logical. Use cached data if available (default `TRUE`).
+- `country`: One or more codes: `"U2"` for the euro area (the default), or a country that uses the euro. They are `"AT"`, `"BE"`, `"BG"`, `"CY"`, `"DE"`, `"EE"`, `"ES"`, `"FI"`, `"FR"`, `"GR"`, `"HR"`, `"IE"`, `"IT"`, `"LT"`, `"LU"`, `"LV"`, `"MT"`, `"NL"`, `"PT"`, `"SI"` and `"SK"`. Some start later than January 2003.
+- `from, to`: First and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included. The default, `NULL`, is everything there is.
+- `cache`: Use a copy saved in the last 24 hours, if there is one? `FALSE` downloads again and saves nothing.
 
 **Returns**
 
-A data frame with columns:
-
-- `date`: Date. First day of the month.
-- `country`: Character. Country or area code.
-- `value`: Numeric. Interest rate in percent per annum.
+A data frame with the columns `date` (the first day of the month), `country` and `value`, in per cent a year.
 
 **Example**
 
 ```r
 op <- options(readecb.cache_dir = tempdir())
-try({
-  ecb_lending_rates(from = "2015-01")
-})
+try(ecb_lending_rates(from = "2024"))
 options(op)
 ```
 
@@ -358,9 +251,9 @@ options(op)
 
 ## `ecb_money_supply()`
 
-**Euro area monetary aggregates**
+**The money supply of the euro area**
 
-Returns the amounts of M1, M2 or M3 outstanding in the euro area at the end of each month. They are not seasonally adjusted. For the adjusted series the ECB quotes in its press releases, use `ecb_get("BSI", "M.U2.Y.V.M30.X.1.U2.2300.Z01.E")`.
+The amount of M1, M2 or M3 at the end of each month. It is not adjusted for the season. For M3 with the adjustment, use `ecb_get("BSI", "M.U2.Y.V.M30.X.1.U2.2300.Z01.E")`.
 
 **Usage**
 
@@ -375,24 +268,19 @@ ecb_money_supply(
 
 **Arguments**
 
-- `aggregate`: One of `"M3"` (default), `"M2"`, or `"M1"`.
-- `from, to`: Optional first and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included.
-- `cache`: Logical. Use cached data if available (default `TRUE`).
+- `aggregate`: One of `"M3"` (the default), `"M2"` or `"M1"`.
+- `from, to`: First and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included. The default, `NULL`, is everything there is.
+- `cache`: Use a copy saved in the last 24 hours, if there is one? `FALSE` downloads again and saves nothing.
 
 **Returns**
 
-A data frame with columns:
-
-- `date`: Date. First day of the month.
-- `value`: Numeric. Outstanding amount in millions of euros.
+A data frame with the columns `date` (the first day of the month) and `value`, in EUR million.
 
 **Example**
 
 ```r
 op <- options(readecb.cache_dir = tempdir())
-try({
-  ecb_money_supply("M3", from = "2020-01")
-})
+try(ecb_money_supply("M1", from = "2024"))
 options(op)
 ```
 
@@ -400,9 +288,9 @@ options(op)
 
 ## `ecb_mortgage_rates()`
 
-**Mortgage interest rates**
+**What a new mortgage costs**
 
-Returns the ECB's composite cost-of-borrowing indicator for house purchase: what households pay on new mortgages of every length of fix, weighted by a moving average of the amounts lent.
+The average rate that households pay on new loans to buy a home, whatever the length of the fix. It is the ECB's "composite cost-of-borrowing indicator" for house purchase: the rates on each kind of loan, weighted by the amounts lent over the last 24 months. For what companies pay, use `ecb_lending_rates()`.
 
 **Usage**
 
@@ -412,25 +300,19 @@ ecb_mortgage_rates(country = "U2", from = NULL, to = NULL, cache = TRUE)
 
 **Arguments**
 
-- `country`: Character vector of country codes: `"U2"` for the euro area (default), or two-letter codes such as `"DE"`, `"FR"`, `"IT"`, `"ES"`.
-- `from, to`: Optional first and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included.
-- `cache`: Logical. Use cached data if available (default `TRUE`).
+- `country`: One or more codes: `"U2"` for the euro area (the default), or a country that uses the euro. They are `"AT"`, `"BE"`, `"BG"`, `"CY"`, `"DE"`, `"EE"`, `"ES"`, `"FI"`, `"FR"`, `"GR"`, `"HR"`, `"IE"`, `"IT"`, `"LT"`, `"LU"`, `"LV"`, `"MT"`, `"NL"`, `"PT"`, `"SI"` and `"SK"`. Some start later than January 2003.
+- `from, to`: First and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included. The default, `NULL`, is everything there is.
+- `cache`: Use a copy saved in the last 24 hours, if there is one? `FALSE` downloads again and saves nothing.
 
 **Returns**
 
-A data frame with columns:
-
-- `date`: Date. First day of the month.
-- `country`: Character. Country or area code.
-- `value`: Numeric. Interest rate in percent per annum.
+A data frame with the columns `date` (the first day of the month), `country` and `value`, in per cent a year.
 
 **Example**
 
 ```r
 op <- options(readecb.cache_dir = tempdir())
-try({
-  ecb_mortgage_rates(from = "2015-01")
-})
+try(ecb_mortgage_rates(c("U2", "DE", "FR"), from = "2024"))
 options(op)
 ```
 
@@ -438,9 +320,9 @@ options(op)
 
 ## `ecb_policy_rates()`
 
-**ECB policy interest rates**
+**The three key interest rates of the European Central Bank**
 
-Returns the three main ECB policy rates: the main refinancing operations rate, the deposit facility rate, and the marginal lending facility rate, for every calendar day since 1 January 1999. From 28 June 2000 to 14 October 2008 the main refinancing rate is the minimum bid rate of the ECB's auctions.
+What the ECB pays banks on overnight deposits, what it charges them for a week (the main refinancing rate) and what it charges overnight (the marginal lending rate), for every calendar day since 1 January 1999. From 28 June 2000 to 14 October 2008 the main refinancing rate is the minimum bid rate of the ECB's auctions.
 
 **Usage**
 
@@ -450,60 +332,18 @@ ecb_policy_rates(from = NULL, to = NULL, cache = TRUE)
 
 **Arguments**
 
-- `from, to`: Optional first and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included.
-- `cache`: Logical. Use cached data if available (default `TRUE`).
+- `from, to`: First and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included. The default, `NULL`, is everything there is.
+- `cache`: Use a copy saved in the last 24 hours, if there is one? `FALSE` downloads again and saves nothing.
 
 **Returns**
 
-A data frame with columns:
-
-- `date`: Date.
-- `rate`: Character. One of `"Main refinancing rate"`, `"Deposit facility rate"`, or `"Marginal lending rate"`.
-- `value`: Numeric. Rate in percent per annum.
+A data frame with the columns `date`, `rate` (`"Deposit facility rate"`, `"Main refinancing rate"` or `"Marginal lending rate"`) and `value`, in per cent a year.
 
 **Example**
 
 ```r
 op <- options(readecb.cache_dir = tempdir())
-try({
-  ecb_policy_rates(from = "2022-01")
-})
-options(op)
-```
-
----
-
-## `ecb_unemployment()`
-
-**Euro area unemployment rate**
-
-Returns the monthly harmonised unemployment rate for the euro area from the ECB's labour force statistics dataset (LFSI). It is the share of the labour force aged 15 to 74, seasonally adjusted, for the 21 countries that use the euro now over the whole period.
-
-**Usage**
-
-```r
-ecb_unemployment(from = NULL, to = NULL, cache = TRUE)
-```
-
-**Arguments**
-
-- `from, to`: Optional first and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included.
-- `cache`: Logical. Use cached data if available (default `TRUE`).
-
-**Returns**
-
-A data frame with columns:
-
-- `date`: Date. First day of the month.
-- `value`: Numeric. Unemployment rate as a percentage.
-
-**Example**
-
-```r
-op <- options(readecb.cache_dir = tempdir())
-try({
-  ecb_unemployment(from = "2020-01")
-})
+try(ecb_policy_rates(from = "2022"))
 options(op)
 ```
 
@@ -511,9 +351,9 @@ options(op)
 
 ## `ecb_yield_curve()`
 
-**Euro area government bond yield curve**
+**The yield curve of euro area government bonds rated AAA**
 
-Returns the ECB's fitted yield curve for euro area government bonds rated AAA, at one or more tenors, for each trading day since 6 September 2004. The yields are zero-coupon spot rates, continuously compounded, from a Svensson model, so they differ from the yields to maturity quoted in the press.
+The ECB fits a curve to the prices of bonds of euro area governments with the best credit rating, for each trading day since 6 September 2004. The yields are zero-coupon spot rates, continuously compounded, so they differ a little from the yields to maturity in the press. Bonds of governments with a lower rating are not in it.
 
 **Usage**
 
@@ -523,26 +363,19 @@ ecb_yield_curve(tenor = "10Y", from = NULL, to = NULL, cache = TRUE)
 
 **Arguments**
 
-- `tenor`: Character vector of tenors from `"3M"` to `"30Y"`, in years and months: `"6M"`, `"2Y"`, `"10Y"` (the default), `"1Y6M"`.
-- `from, to`: Optional first and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included.
-- `cache`: Logical. Use cached data if available (default `TRUE`).
+- `tenor`: One or more maturities from `"3M"` to `"30Y"`, in years and months, such as `"6M"`, `"2Y"`, `"10Y"` (the default) or `"1Y6M"`.
+- `from, to`: First and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are included. The default, `NULL`, is everything there is.
+- `cache`: Use a copy saved in the last 24 hours, if there is one? `FALSE` downloads again and saves nothing.
 
 **Returns**
 
-A data frame with columns:
-
-- `date`: Date.
-- `tenor`: Character. Residual maturity.
-- `value`: Numeric. Spot rate in percent per annum.
+A data frame with the columns `date`, `tenor` and `value`, in per cent a year. Shorter maturities come first.
 
 **Example**
 
 ```r
 op <- options(readecb.cache_dir = tempdir())
-try({
-  ecb_yield_curve("10Y", from = "2023-01")
-  ecb_yield_curve(c("2Y", "10Y"), from = "2022-01")
-})
+try(ecb_yield_curve(c("2Y", "10Y"), from = "2026-12"))
 options(op)
 ```
 
@@ -550,9 +383,9 @@ options(op)
 
 ## `list_ecb_dataflows()`
 
-**List available ECB dataflows**
+**The datasets of the European Central Bank**
 
-Fetches the full list of dataflows from the ECB Data Portal. Each dataflow corresponds to a dataset that can be queried with `ecb_get()`.
+The ECB calls them dataflows. Use the code in `ecb_get()`, or put it after https://data.ecb.europa.eu/data/datasets/ to see the series in it.
 
 **Usage**
 
@@ -562,54 +395,21 @@ list_ecb_dataflows(cache = TRUE)
 
 **Arguments**
 
-- `cache`: Logical. Use cached data if available (default `TRUE`).
+- `cache`: Use a copy saved in the last 24 hours, if there is one? `FALSE` downloads again and saves nothing.
 
 **Returns**
 
-A data frame with columns:
-
-- `dataflow_id`: Character. The dataflow identifier.
-- `name`: Character. Human-readable name.
+A data frame with one row for each dataflow, and the columns `dataflow_id` (its code) and `name` (`NA` if the ECB gives none).
 
 **Example**
 
 ```r
 op <- options(readecb.cache_dir = tempdir())
 try({
-  list_ecb_dataflows()
+  flows <- list_ecb_dataflows()
+  flows[grepl("bank", flows$name, ignore.case = TRUE), ]
 })
 options(op)
-```
-
----
-
-## `list_exchange_rates()`
-
-**List available exchange rate currencies**
-
-Returns the currencies for which the ECB publishes an exchange rate against the euro, including those that have ended or are no longer quoted. No network call is made.
-
-**Usage**
-
-```r
-list_exchange_rates()
-```
-
-**Returns**
-
-A data frame with columns:
-
-- `code`: Character. ISO 4217 currency code.
-- `currency`: Character. Currency name.
-- `last`: Date. The last month with a rate, or `NA` if the ECB still publishes it.
-
-**Example**
-
-```r
-list_exchange_rates()
-
-# Currencies with no current rate
-subset(list_exchange_rates(), !is.na(last))
 ```
 
 ---

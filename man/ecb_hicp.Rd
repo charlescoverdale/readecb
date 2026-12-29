@@ -2,7 +2,7 @@
 % Please edit documentation in R/ecb_hicp.R
 \name{ecb_hicp}
 \alias{ecb_hicp}
-\title{Harmonised Index of Consumer Prices (HICP)}
+\title{Inflation in the euro area and each country of the EU}
 \usage{
 ecb_hicp(
   country = "U2",
@@ -13,53 +13,54 @@ ecb_hicp(
 )
 }
 \arguments{
-\item{country}{Character vector of country codes. Use \code{"U2"} for the euro
-area aggregate, or ISO 2-letter codes such as \code{"DE"} (Germany), \code{"FR"}
-(France), \code{"IT"} (Italy), \code{"ES"} (Spain).}
+\item{country}{One or more codes: \code{"U2"} for the euro area (the default), or a
+country of the EU, such as \code{"DE"}. Greece is \code{"GR"}.}
 
 \item{measure}{One of:
 \itemize{
-\item \code{"annual_rate"} (default) -- year-on-year percentage change
-\item \code{"index"} -- index level (2025 = 100)
-\item \code{"monthly_rate"} -- month-on-month percentage change. The ECB does
-not publish this series, so it is computed from the index; the first
-month of the requested range is therefore dropped.
+\item \code{"annual_rate"} (the default): change on the same month a year before
+\item \code{"index"}: the index itself, where the average of 2025 is 100
+\item \code{"monthly_rate"}: change on the month before. The ECB does not have it, so
+it is worked out from the index, to one decimal place. It is not adjusted
+for the season
 }}
 
-\item{from, to}{Optional first and last period: a year (\code{"2024"}), quarter
-(\code{"2024-Q1"}), month (\code{"2024-03"}) or day (\code{"2024-03-15"}), or a \code{Date}.
-Both ends are included.}
+\item{from, to}{First and last period: a year (\code{"2024"}), quarter (\code{"2024-Q1"}),
+month (\code{"2024-03"}) or day (\code{"2024-03-15"}), or a \code{Date}. Both ends are
+included. The default, \code{NULL}, is everything there is.}
 
-\item{cache}{Logical. Use cached data if available (default \code{TRUE}).}
+\item{cache}{Use a copy saved in the last 24 hours, if there is one? \code{FALSE}
+downloads again and saves nothing.}
 }
 \value{
-A data frame with columns:
-\describe{
-\item{date}{Date. First day of the month.}
-\item{country}{Character. Country or area code.}
-\item{value}{Numeric. Inflation rate or index level.}
-}
+A data frame with the columns \code{date} (the first day of the month),
+\code{country} and \code{value}: per cent, or the index.
 }
 \description{
-Returns HICP inflation data for one or more euro area countries or country
-groups. The default is the euro area aggregate (\code{"U2"}, the euro area in
-its changing composition: 21 members since Bulgaria joined on 1 January
-2026).
+The Harmonised Index of Consumer Prices (HICP), for all goods and services. The
+national statistics offices and Eurostat work it out in the same way for every
+country.
 }
 \details{
-Data come from the ECB's \code{HICP} dataflow, which replaced the \code{ICP}
-dataflow when Eurostat moved the HICP to the ECOICOP 2 classification in
-2026. The \code{ICP} series stop at December 2025.
+The ECB's own names for these series:
+\itemize{
+\item \href{https://data.ecb.europa.eu/data/datasets/HICP/HICP.M.U2.N.000000.4D0.ANR}{HICP.M.U2.N.000000.4D0.ANR}: "HICP Inflation rate - Total - Annual rate of change"
+\item \href{https://data.ecb.europa.eu/data/datasets/HICP/HICP.M.U2.N.000000.4D0.INX}{HICP.M.U2.N.000000.4D0.INX}: "HICP Inflation rate - Total - Index"
+}
+
+It labels the area "Euro area (Member States and Institutions of the Euro Area)
+changing composition", which means the countries that used the euro at the time:
+21 since Bulgaria joined on 1 January 2026. The euro began in 1999: the years
+before are for the 11 countries that started it. For the 21 of today in every
+year, use \code{country = "I10"}, which starts in December 1999.
+
+The index starts in 1996 or later, and the annual rate a year after it. The older dataflow \code{ICP} stops in December
+2025 and is not used.
 }
 \examples{
 \donttest{
 op <- options(readecb.cache_dir = tempdir())
-try({
-  ecb_hicp(from = "2020-01")
-  ecb_hicp(c("DE", "FR", "IT"), from = "2023-01")
-  ecb_hicp(measure = "monthly_rate", from = "2025-01")
-})
+try(ecb_hicp(c("U2", "DE", "FR"), from = "2026"))
 options(op)
 }
 }
-\concept{prices}

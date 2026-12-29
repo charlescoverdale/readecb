@@ -2,47 +2,41 @@
 % Please edit documentation in R/ecb_get.R
 \name{ecb_get}
 \alias{ecb_get}
-\title{Fetch any ECB dataflow}
+\title{Any series of the European Central Bank, by its key}
 \usage{
 ecb_get(dataflow, key, from = NULL, to = NULL, cache = TRUE)
 }
 \arguments{
-\item{dataflow}{Character. The dataflow identifier (e.g. \code{"EXR"}, \code{"FM"}).}
+\item{dataflow}{The dataflow, such as \code{"EXR"}.}
 
-\item{key}{Character. The SDMX dimension key (e.g.
-\code{"M.USD.EUR.SP00.A"}).}
+\item{key}{The key without the dataflow in front, such as
+\code{"M.USD.EUR.SP00.A"}.}
 
-\item{from, to}{Optional first and last period: a year (\code{"2024"}), quarter
-(\code{"2024-Q1"}), month (\code{"2024-03"}) or day (\code{"2024-03-15"}), or a \code{Date}.
-Both ends are included.}
+\item{from, to}{First and last period: a year (\code{"2024"}), quarter (\code{"2024-Q1"}),
+month (\code{"2024-03"}) or day (\code{"2024-03-15"}), or a \code{Date}. Both ends are
+included. The default, \code{NULL}, is everything there is.}
 
-\item{cache}{Logical. Use cached data if available (default \code{TRUE}).}
+\item{cache}{Use a copy saved in the last 24 hours, if there is one? \code{FALSE}
+downloads again and saves nothing.}
 }
 \value{
-A data frame with one row per observation. \code{TIME_PERIOD} is the first
-day of each period, as a \code{Date}, and \code{OBS_VALUE} is numeric. The other
-columns are the dimensions of the dataflow, as text.
+A data frame with one row for each observation and the ECB's own
+columns. \code{TIME_PERIOD} is a \code{Date}, the first day of the period, and
+\code{OBS_VALUE} a number, \code{NA} where the ECB gives none. The rest are codes, as
+text. If the ECB has nothing in the range, the table is empty, there is a
+warning, and the columns are \code{KEY}, \code{TIME_PERIOD} and \code{OBS_VALUE}.
 }
 \description{
-Fetches any of the ECB's data by dataflow and key. \code{\link[=list_ecb_dataflows]{list_ecb_dataflows()}}
-lists the dataflows. The key has one code for each dimension, separated by
-dots. Leave a dimension empty for all its values, and join several with \code{+}.
-The key of every series is on its page at \url{https://data.ecb.europa.eu}.
+\code{\link[=list_ecb_dataflows]{list_ecb_dataflows()}} lists the ECB's datasets, which it calls dataflows. The
+key of every series is on its page at \url{https://data.ecb.europa.eu}. It has one
+code for each dimension, separated by dots. Join several codes with \code{+}, or
+leave a place empty for all of them: \code{"M..EUR.SP00.A"} is every currency.
 }
 \examples{
 \donttest{
 op <- options(readecb.cache_dir = tempdir())
-try({
-  # Fetch EUR/USD monthly exchange rate
-  ecb_get("EXR", "M.USD.EUR.SP00.A", from = "2024-01")
-})
+# M3 adjusted for the season, as in the ECB's press releases
+try(ecb_get("BSI", "M.U2.Y.V.M30.X.1.U2.2300.Z01.E", from = "2024"))
 options(op)
 }
 }
-\seealso{
-Other data access:
-\code{\link[=clear_cache]{clear_cache()}},
-\code{\link[=ecb_yield_curve]{ecb_yield_curve()}},
-\code{\link[=list_ecb_dataflows]{list_ecb_dataflows()}}
-}
-\concept{data access}

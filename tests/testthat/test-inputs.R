@@ -1,0 +1,57 @@
+test_that("wrong input stops at once, with the name of the argument", {
+  local_cache()
+  seen  <- local_ecb(RATES)
+  wrong <- function(call, message) expect_error(call, message, fixed = TRUE)
+  for (x in list(character(), NA_character_, 1, "Germany", "D", "", NULL)) {
+    wrong(ecb_lending_rates(x), "`country` must be one or more codes")
+    wrong(ecb_mortgage_rates(x), "`country` must be one or more codes")
+    wrong(ecb_hicp(x), "`country` must be one or more codes")
+  }
+  for (x in list("01/02/2024", "2024-13", "2024-02-30", "2024-Q5", "", NA, c("2024", "2025"), "2024-1", 202401, list())) {
+    wrong(ecb_estr(from = x), "`from` must be one year, quarter, month or day")
+    wrong(ecb_hicp(measure = "monthly_rate", to = x), "`to` must be one year, quarter, month or day")
+  }
+  wrong(ecb_estr("2024-02", "2024-01"), "`from` (2024-02) must not be after `to` (2024-01)")
+  wrong(ecb_estr(cache = NA), "`cache` must be `TRUE` or `FALSE`")
+  wrong(list_ecb_dataflows(cache = "no"), "`cache` must be")
+  wrong(ecb_euribor("2M"), "`tenor` must be one or more of \"1M\", \"3M\", \"6M\", or \"12M\"")
+  wrong(ecb_euribor(character()), "`tenor` must be")
+  for (x in list("2M", "31Y", "30Y1M", "ten", "10", "0Y", "1Y12M", NA, 10, character())) {
+    wrong(ecb_yield_curve(x), "`tenor` must be from \"3M\" to \"30Y\"")
+  }
+  wrong(ecb_money_supply("M4"), "`aggregate` must be one of")
+  wrong(ecb_money_supply(c("M1", "M2")), "`aggregate` must be one of")
+  wrong(ecb_hicp(measure = "core"), "`measure` must be one of")
+  wrong(ecb_exchange_rate(c("USD", "XXX")), "`currency` must be one or more of")
+  wrong(ecb_exchange_rate(NA), "`currency` must be")
+  wrong(ecb_exchange_rate(frequency = "weekly"), "`frequency` must be one of \"monthly\" or \"daily\"")
+  for (x in list("", NA_character_, c("a", "b"), 1, "a b", "a?x=1", "EXR/M", NULL)) {
+    wrong(ecb_get("EXR", x), "`key` must be one code of the ECB")
+    wrong(ecb_get(x, "M"), "`dataflow` must be one code of the ECB")
+  }
+  withr::local_options(readecb.cache_ttl = "long")
+  file.create(file.path(getOption("readecb.cache_dir"), copy_name("X", paste0(ECB_API, "data/X/Y?format=csvdata&detail=dataonly"))))
+  wrong(ecb_get("X", "Y"), "readecb.cache_ttl")
+  expect_length(seen$urls, 0L)
+})
+
+test_that("periods can be written in all of the ECB's ways", {
+  good <- c("2024", "2024-Q1", "2024-03", "2024-03-15", "2024-W09", "2024-S2")
+  expect_equal(vapply(good, check_period, "", arg = "from", USE.NAMES = FALSE), good)
+  expect_equal(check_period(2024, "from"), "2024")
+  expect_equal(check_period(day("2024-03-15"), "from"), "2024-03-15")
+  expect_equal(check_range("2024-06", "2024"), list(from = "2024-06", to = "2024"))
+  expect_equal(check_range("2024-06-30", "2024-Q2")$to, "2024-Q2")
+  ends <- day(c("2024-12-31", "2024-03-31", "2024-03-31", "2024-03-15", "2024-03-03", "2024-12-31"))
+  for (i in seq_along(good)) expect_equal(period_end(good[i]), ends[i])
+})
+
+test_that("every period becomes its first day", {
+  expect_equal(period_start(c("2024-02-29", "2024-02", "2024-Q3", "2024-S1", "2024-S2", "2024")),
+               day(c("2024-02-29", "2024-02-01", "2024-07-01", "2024-01-01", "2024-07-01", "2024-01-01")))
+  # ISO 8601: week 1 holds 4 January, so it can start in the year before, and 2020
+  # has 53 weeks.
+  weeks <- c("2024-W01", "2020-W01", "2020-W53", "2021-W01", "2026-W01")
+  expect_equal(period_start(weeks), day(c("2024-01-01", "2019-12-30", "2020-12-28", "2021-01-04", "2025-12-29")))
+  expect_equal(period_start(c("2024-02-30", "x", NA)), day(c(NA, NA, NA)))
+})

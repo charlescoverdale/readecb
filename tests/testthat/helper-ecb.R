@@ -1,25 +1,33 @@
-# Skip a test when the failure is the ECB Data Portal rather than the package.
-#
-# The portal intermittently returns HTTP 504 gateway timeouts, and takes about
-# 30 seconds to do so. That is not a defect in readecb, and a test suite that
-# goes red whenever the upstream service has a wobble stops being a useful
-# signal: the failures that matter get lost among the ones that do not.
-#
-# A genuine bug still fails. This only skips on the specific server-side
-# conditions the package already classifies as transient.
-expect_ecb <- function(expr) {
-  tryCatch(
-    force(expr),
-    error = function(e) {
-      msg <- conditionMessage(e)
-      transient <- grepl(
-        "temporarily unavailable|under\\s+maintenance|rate-limiting|HTTP 5[0-9][0-9]|Failed to connect",
-        msg
-      )
-      if (transient) {
-        testthat::skip(paste("ECB Data Portal unavailable:", substr(msg, 1, 80)))
-      }
-      stop(e)
-    }
-  )
+# A stand-in for the ECB's website. No test but test-live.R uses the internet.
+# The rows of data in the tests are the ECB's own, of December 2026, apart from
+# Euribor: its owner does not let others publish it, so those figures are made up.
+local_ecb <- function(body = "", status = 200L, type = "text/csv", env = parent.frame()) {
+  seen <- new.env()
+  seen$urls <- character()
+  httr2::local_mocked_responses(function(req) {
+    seen$urls <- c(seen$urls, req$url)
+    text <- paste(body, collapse = "\n")
+    httr2::response(status, url = req$url, headers = list(`content-type` = type),
+                    body = if (nzchar(text)) charToRaw(text) else raw())
+  }, env = env)
+  seen
 }
+
+local_ecb_down <- function(env = parent.frame()) {
+  httr2::local_mocked_responses(function(req) stop("Could not resolve host"), env = env)
+}
+
+# An empty folder for saved files, for the length of one test.
+local_cache <- function(env = parent.frame()) {
+  dir <- withr::local_tempdir(.local_envir = env)
+  withr::local_options(readecb.cache_dir = dir, .local_envir = env)
+  dir
+}
+
+quiet <- suppressMessages
+day <- as.Date
+
+RATES <- c("KEY,FREQ,REF_AREA,TIME_PERIOD,OBS_VALUE",
+           "MIR.M.FR.B.A2I.AM.R.A.2240.EUR.N,M,FR,2026-10,3.76",
+           "MIR.M.DE.B.A2I.AM.R.A.2240.EUR.N,M,DE,2026-10,3.99",
+           "MIR.M.DE.B.A2I.AM.R.A.2240.EUR.N,M,DE,2026-09,3.98")

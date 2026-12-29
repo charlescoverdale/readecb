@@ -1,62 +1,65 @@
-#' Euro exchange rates
+# Every currency the ECB has a rate for. test-live.R compares the list with the
+# ECB's own.
+CURRENCIES <- c(
+  AUD = "Australian dollar", BRL = "Brazilian real", CAD = "Canadian dollar", CHF = "Swiss franc",
+  CNY = "Chinese yuan renminbi", CZK = "Czech koruna", DKK = "Danish krone", GBP = "Pound sterling",
+  HKD = "Hong Kong dollar", HUF = "Hungarian forint", IDR = "Indonesian rupiah", ILS = "Israeli shekel",
+  INR = "Indian rupee", ISK = "Icelandic krona", JPY = "Japanese yen", KRW = "South Korean won",
+  MXN = "Mexican peso", MYR = "Malaysian ringgit", NOK = "Norwegian krone", NZD = "New Zealand dollar",
+  PHP = "Philippine peso", PLN = "Polish zloty", RON = "Romanian leu", SEK = "Swedish krona",
+  SGD = "Singapore dollar", THB = "Thai baht", TRY = "Turkish lira", USD = "US dollar",
+  ZAR = "South African rand"
+)
+# No longer published, with the last month.
+OLD_CURRENCIES <- c(
+  ARS = "Argentine peso, October 2020", BGN = "Bulgarian lev, December 2025", CYP = "Cyprus pound, December 2007",
+  DZD = "Algerian dinar, October 2020", EEK = "Estonian kroon, December 2010", GRD = "Greek drachma, December 2000",
+  HRK = "Croatian kuna, December 2022", LTL = "Lithuanian litas, December 2014", LVL = "Latvian lats, December 2013",
+  MAD = "Moroccan dirham, October 2020", MTL = "Maltese lira, December 2007", RUB = "Russian rouble, February 2022",
+  SIT = "Slovenian tolar, December 2006", SKK = "Slovak koruna, December 2008", TWD = "New Taiwan dollar, October 2020"
+)
+
+#' Exchange rates of the euro
 #'
-#' Returns the ECB's exchange rates for one or more currencies against the euro:
-#' the average of the month, or the rate at 14:15 Central European Time on each
-#' trading day.
+#' How much of a currency one euro buys: the ECB's reference rate of each trading
+#' day, or the average of each month, since January 1999. Some currencies start in
+#' 2000. The ECB publishes the rates for information, and strongly discourages using
+#' them for transactions.
 #'
-#' Some currencies have ended, or are no longer quoted. [list_exchange_rates()]
-#' gives the last month of each.
+#' The ECB's own names for the series of the US dollar:
 #'
-#' @param currency Character vector of ISO 4217 currency codes (e.g. `"USD"`,
-#'   `"GBP"`). Use [list_exchange_rates()] to see available currencies.
-#' @param frequency One of `"monthly"` (default) or `"daily"`.
-#' @param from,to Optional first and last period: a year (`"2024"`), quarter
-#'   (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`.
-#'   Both ends are included.
-#' @param cache Logical. Use cached data if available (default `TRUE`).
+#' `r series_help("ecb_exchange_rate")`
 #'
-#' @return A data frame with columns:
-#' \describe{
-#'   \item{date}{Date.}
-#'   \item{currency}{Character. ISO currency code.}
-#'   \item{value}{Numeric. Units of foreign currency per euro.}
-#' }
+#' @section Currencies:
+#' `r paste0(CURRENCIES, " (", names(CURRENCIES), ")", collapse = ", ")`.
 #'
-#' @family exchange rates
+#' These have ended, or the ECB no longer publishes them. The month is the last
+#' one with an average:
+#' `r paste0(sub(", ", " (", OLD_CURRENCIES), ", ", names(OLD_CURRENCIES), ")", collapse = ", ")`.
+#'
+#' The ECB calls its rates for ARS, DZD, MAD and TWD indicative, not reference rates.
+#' It had none for the Icelandic krona from 4 December 2008 to 31 January 2018.
+#'
+#' @param currency One or more three-letter codes, such as `"USD"` (the default)
+#'   or `"GBP"`. They are listed below.
+#' @param frequency `"monthly"` (the default) or `"daily"`.
+#' @inheritParams ecb_get
+#'
+#' @return A data frame with the columns `date` (for monthly averages, the first
+#'   day of the month), `currency` and `value`: units of the currency for one
+#'   euro. There are no rates at weekends and on days when the ECB is closed.
+#'
 #' @export
 #' @examples
 #' \donttest{
 #' op <- options(readecb.cache_dir = tempdir())
-#' try({
-#'   ecb_exchange_rate("USD", from = "2024-01")
-#'   ecb_exchange_rate(c("USD", "GBP", "JPY"), from = "2024-01")
-#' })
+#' try(ecb_exchange_rate(c("USD", "GBP"), from = "2024"))
 #' options(op)
 #' }
-ecb_exchange_rate <- function(currency = "USD",
-                              frequency = c("monthly", "daily"),
+ecb_exchange_rate <- function(currency = "USD", frequency = c("monthly", "daily"),
                               from = NULL, to = NULL, cache = TRUE) {
-  frequency <- match.arg(frequency)
-
-  if (is.character(currency)) currency <- unique(toupper(trimws(currency)))
-  valid_codes <- list_exchange_rates()$code
-  bad <- setdiff(currency, valid_codes)
-  if (length(currency) == 0L || length(bad) > 0L) {
-    cli::cli_abort(c(
-      if (length(currency) == 0L) "{.arg currency} is empty." else
-        "The ECB has no exchange rate for {.val {bad}}.",
-      "i" = "Run {.fn list_exchange_rates} to see available currencies."
-    ))
-  }
-
-  freq_code <- if (frequency == "monthly") "M" else "D"
-  currency_key <- paste(currency, collapse = "+")
-
-  cli::cli_progress_step("Fetching ECB exchange rates")
-  key <- paste0(freq_code, ".", currency_key, ".EUR.SP00.A")
-  df <- ecb_fetch("EXR", key, from = from, to = to, cache = cache)
-  cli::cli_progress_done()
-
-  ecb_warn_missing(currency, df$CURRENCY, "currency")
-  ecb_tidy(df, list(currency = df$CURRENCY), sort(currency))
+  currency  <- check_choice(currency, c(names(CURRENCIES), names(OLD_CURRENCIES)), "currency",
+                            several = TRUE, upper = TRUE)
+  frequency <- check_choice(frequency, series_options("ecb_exchange_rate"), "frequency")
+  ecb_series("ecb_exchange_rate", frequency, sort(currency), "currency", from, to, cache)
 }

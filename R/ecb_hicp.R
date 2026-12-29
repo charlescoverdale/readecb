@@ -1,86 +1,67 @@
-#' Harmonised Index of Consumer Prices (HICP)
+#' Inflation in the euro area and each country of the EU
 #'
-#' Returns HICP inflation data for one or more euro area countries or country
-#' groups. The default is the euro area aggregate (`"U2"`, the euro area in
-#' its changing composition: 21 members since Bulgaria joined on 1 January
-#' 2026).
+#' The Harmonised Index of Consumer Prices (HICP), for all goods and services. The
+#' national statistics offices and Eurostat work it out in the same way for every
+#' country.
 #'
-#' Data come from the ECB's `HICP` dataflow, which replaced the `ICP`
-#' dataflow when Eurostat moved the HICP to the ECOICOP 2 classification in
-#' 2026. The `ICP` series stop at December 2025.
+#' The ECB's own names for these series:
 #'
-#' @param country Character vector of country codes. Use `"U2"` for the euro
-#'   area aggregate, or ISO 2-letter codes such as `"DE"` (Germany), `"FR"`
-#'   (France), `"IT"` (Italy), `"ES"` (Spain).
+#' `r series_help("ecb_hicp")`
+#'
+#' It labels the area "Euro area (Member States and Institutions of the Euro Area)
+#' changing composition", which means the countries that used the euro at the time:
+#' 21 since Bulgaria joined on 1 January 2026. The euro began in 1999: the years
+#' before are for the 11 countries that started it. For the 21 of today in every
+#' year, use `country = "I10"`, which starts in December 1999.
+#'
+#' The index starts in 1996 or later, and the annual rate a year after it. The older dataflow `ICP` stops in December
+#' 2025 and is not used.
+#'
+#' @param country One or more codes: `"U2"` for the euro area (the default), or a
+#'   country of the EU, such as `"DE"`. Greece is `"GR"`.
 #' @param measure One of:
-#'   * `"annual_rate"` (default) -- year-on-year percentage change
-#'   * `"index"` -- index level (2025 = 100)
-#'   * `"monthly_rate"` -- month-on-month percentage change. The ECB does
-#'     not publish this series, so it is computed from the index; the first
-#'     month of the requested range is therefore dropped.
-#' @param from,to Optional first and last period: a year (`"2024"`), quarter
-#'   (`"2024-Q1"`), month (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`.
-#'   Both ends are included.
-#' @param cache Logical. Use cached data if available (default `TRUE`).
+#'   * `"annual_rate"` (the default): change on the same month a year before
+#'   * `"index"`: the index itself, where the average of 2025 is 100
+#'   * `"monthly_rate"`: change on the month before. The ECB does not have it, so
+#'     it is worked out from the index, to one decimal place. It is not adjusted
+#'     for the season
+#' @inheritParams ecb_get
 #'
-#' @return A data frame with columns:
-#' \describe{
-#'   \item{date}{Date. First day of the month.}
-#'   \item{country}{Character. Country or area code.}
-#'   \item{value}{Numeric. Inflation rate or index level.}
-#' }
+#' @return A data frame with the columns `date` (the first day of the month),
+#'   `country` and `value`: per cent, or the index.
 #'
-#' @family prices
 #' @export
 #' @examples
 #' \donttest{
 #' op <- options(readecb.cache_dir = tempdir())
-#' try({
-#'   ecb_hicp(from = "2020-01")
-#'   ecb_hicp(c("DE", "FR", "IT"), from = "2023-01")
-#'   ecb_hicp(measure = "monthly_rate", from = "2025-01")
-#' })
+#' try(ecb_hicp(c("U2", "DE", "FR"), from = "2026"))
 #' options(op)
 #' }
-ecb_hicp <- function(country = "U2",
-                     measure = c("annual_rate", "index", "monthly_rate"),
+ecb_hicp <- function(country = "U2", measure = c("annual_rate", "index", "monthly_rate"),
                      from = NULL, to = NULL, cache = TRUE) {
-  country <- ecb_countries(country)
-  measure <- match.arg(measure)
-  suffix <- if (measure == "annual_rate") "ANR" else "INX"
+  country <- check_country(country)
+  measure <- check_choice(measure, c("annual_rate", "index", "monthly_rate"), "measure")
+  if (measure != "monthly_rate") {
+    return(ecb_series("ecb_hicp", measure, country, "country", from, to, cache))
+  }
 
-  country_key <- paste(country, collapse = "+")
-
-  cli::cli_progress_step("Fetching HICP data")
-  key <- paste0("M.", country_key, ".N.000000.4D0.", suffix)
-  df <- ecb_fetch("HICP", key, from = from, to = to, cache = cache)
-  cli::cli_progress_done()
-
-  ecb_warn_missing(country, df$REF_AREA, "country")
-  out <- ecb_tidy(df, list(country = df$REF_AREA), sort(country))
-  if (measure == "monthly_rate") out <- hicp_monthly_rate(out)
+  # The rate of the first month needs the index of the month before.
+  range <- check_range(from, to)
+  start <- if (!is.null(range$from)) period_start(range$from)
+  index <- ecb_series("ecb_hicp", "index", country, "country",
+                      if (!is.null(start)) format(start - 1L, "%Y-%m"), range$to, cache)
+  out <- monthly_rate(index)
+  if (!is.null(start)) out <- out[out$date >= start, , drop = FALSE]
   rownames(out) <- NULL
+  warn_missing(intersect(country, index$country), out$country, "country")
   out
 }
 
-# Month-on-month percentage change of an index, within each country. A
-# change is only computed between consecutive calendar months, so a gap in
-# the index gives NA rather than a multi-month change.
-#' @noRd
-hicp_monthly_rate <- function(idx) {
-  month_no <- function(d) {
-    12L * as.integer(format(d, "%Y")) + as.integer(format(d, "%m"))
-  }
-  pieces <- lapply(split(idx, idx$country), function(d) {
-    d <- d[order(d$date), , drop = FALSE]
-    n <- nrow(d)
-    if (n < 2L) return(d[0, , drop = FALSE])
-    consecutive <- diff(month_no(d$date)) == 1L
-    rate <- 100 * (d$value[-1] / d$value[-n] - 1)
-    rate[!consecutive] <- NA_real_
-    data.frame(date = d$date[-1], country = d$country[-1],
-               value = round(rate, 1), stringsAsFactors = FALSE)
-  })
-  out <- do.call(rbind, pieces)
-  out[order(out$country, out$date), , drop = FALSE]
+# Only for a month that follows straight on the one before: after a gap in the
+# index there is no rate, and not one for several months.
+monthly_rate <- function(index) {
+  month  <- 12L * as.integer(format(index$date, "%Y")) + as.integer(format(index$date, "%m"))
+  before <- match(paste(index$country, month - 1L), paste(index$country, month))
+  index$value <- round(100 * (index$value / index$value[before] - 1), 1)
+  index[!is.na(before), , drop = FALSE]
 }
