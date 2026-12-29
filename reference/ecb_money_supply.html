@@ -64,7 +64,8 @@ season. For M3 with the adjustment, use
 <dt id="arg-from-to">from, to<a class="anchor" aria-label="anchor" href="#arg-from-to"></a></dt>
 <dd><p>First and last period: a year (<code>"2024"</code>), quarter (<code>"2024-Q1"</code>),
 month (<code>"2024-03"</code>) or day (<code>"2024-03-15"</code>), or a <code>Date</code>. Both ends are
-included. The default, <code>NULL</code>, is everything there is.</p></dd>
+included: for a monthly series, a day stands for the month it is in, and the same
+goes for quarters and years. The default, <code>NULL</code>, is everything there is.</p></dd>
 
 
 <dt id="arg-cache">cache<a class="anchor" aria-label="anchor" href="#arg-cache"></a></dt>
@@ -79,7 +80,13 @@ downloads again and saves nothing.</p></dd>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The ECB's own names for these series:</p><ul><li><p><a href="https://data.ecb.europa.eu/data/datasets/BSI/BSI.M.U2.N.V.M30.X.1.U2.2300.Z01.E" class="external-link">BSI.M.U2.N.V.M30.X.1.U2.2300.Z01.E</a>: "Monetary aggregate M3, Stocks"</p></li>
+    <p>Growth worked out from these amounts is not the growth that the ECB announces. The
+ECB leaves out changes that do not come from transactions, such as movements in
+exchange rates and reclassifications. In October 2026 M3 was 4.0 per cent larger than
+a year before, and the ECB's rate was 3.6. For that rate, use
+<code>ecb_get("BSI", "M.U2.Y.V.M30.X.I.U2.2300.Z01.A")</code>, with <code>M10</code> in place of <code>M30</code> for
+M1.</p>
+<p>The ECB's own names for these series:</p><ul><li><p><a href="https://data.ecb.europa.eu/data/datasets/BSI/BSI.M.U2.N.V.M30.X.1.U2.2300.Z01.E" class="external-link">BSI.M.U2.N.V.M30.X.1.U2.2300.Z01.E</a>: "Monetary aggregate M3, Stocks"</p></li>
 <li><p><a href="https://data.ecb.europa.eu/data/datasets/BSI/BSI.M.U2.N.V.M20.X.1.U2.2300.Z01.E" class="external-link">BSI.M.U2.N.V.M20.X.1.U2.2300.Z01.E</a>: "Monetary aggregate M2, Stocks"</p></li>
 <li><p><a href="https://data.ecb.europa.eu/data/datasets/BSI/BSI.M.U2.N.V.M10.X.1.U2.2300.Z01.E" class="external-link">BSI.M.U2.N.V.M10.X.1.U2.2300.Z01.E</a>: "Monetary aggregate M1, Stocks"</p></li>
 </ul><p>It labels the area "Euro area (changing composition)", which means the
@@ -94,6 +101,8 @@ were yet to use it.</p>
 <span class="r-in"><span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>readecb.cache_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu">ecb_money_supply</span><span class="op">(</span><span class="st">"M1"</span>, from <span class="op">=</span> <span class="st">"2024"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Downloading from the European Central Bank.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 2s for throttling delay <span style="color: #00BB00;">■■■■■■■■■■■■■■■                 </span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 2s for throttling delay <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  </span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          date    value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1  2024-01-01 10210376</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2  2024-02-01 10179908</span>

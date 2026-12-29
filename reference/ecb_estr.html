@@ -52,7 +52,8 @@ trading day since 1 October 2019.</p>
 <dl><dt id="arg-from-to">from, to<a class="anchor" aria-label="anchor" href="#arg-from-to"></a></dt>
 <dd><p>First and last period: a year (<code>"2024"</code>), quarter (<code>"2024-Q1"</code>),
 month (<code>"2024-03"</code>) or day (<code>"2024-03-15"</code>), or a <code>Date</code>. Both ends are
-included. The default, <code>NULL</code>, is everything there is.</p></dd>
+included: for a monthly series, a day stands for the month it is in, and the same
+goes for quarters and years. The default, <code>NULL</code>, is everything there is.</p></dd>
 
 
 <dt id="arg-cache">cache<a class="anchor" aria-label="anchor" href="#arg-cache"></a></dt>
@@ -839,6 +840,7 @@ downloads again and saves nothing.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 761 2026-12-22 2.446</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 762 2026-12-23 2.697</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 763 2026-12-24 2.707</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 764 2026-12-28 2.705</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>

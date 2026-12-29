@@ -22,7 +22,9 @@ ecb_euribor(tenor = "3M", from = NULL, to = NULL, cache = TRUE)
 
   First and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month
   (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are
-  included. The default, `NULL`, is everything there is.
+  included: for a monthly series, a day stands for the month it is in,
+  and the same goes for quarters and years. The default, `NULL`, is
+  everything there is.
 
 - cache:
 

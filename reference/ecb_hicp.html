@@ -75,7 +75,8 @@ for the season</p></li>
 <dt id="arg-from-to">from, to<a class="anchor" aria-label="anchor" href="#arg-from-to"></a></dt>
 <dd><p>First and last period: a year (<code>"2024"</code>), quarter (<code>"2024-Q1"</code>),
 month (<code>"2024-03"</code>) or day (<code>"2024-03-15"</code>), or a <code>Date</code>. Both ends are
-included. The default, <code>NULL</code>, is everything there is.</p></dd>
+included: for a monthly series, a day stands for the month it is in, and the same
+goes for quarters and years. The default, <code>NULL</code>, is everything there is.</p></dd>
 
 
 <dt id="arg-cache">cache<a class="anchor" aria-label="anchor" href="#arg-cache"></a></dt>
@@ -95,10 +96,11 @@ downloads again and saves nothing.</p></dd>
 </ul><p>It labels the area "Euro area (Member States and Institutions of the Euro Area)
 changing composition", which means the countries that used the euro at the time:
 21 since Bulgaria joined on 1 January 2026. The euro began in 1999: the years
-before are for the 11 countries that started it. For the 21 of today in every
-year, use <code>country = "I10"</code>, which starts in December 1999.</p>
-<p>The index starts in 1996 or later, and the annual rate a year after it. The older dataflow <code>ICP</code> stops in December
-2025 and is not used.</p>
+before are for the 11 countries that started it. For the 21 of today throughout, use
+<code>country = "I10"</code>. Its index starts in December 1999 and its annual rate in December
+2000.</p>
+<p>The index starts in 1996 or later, and the annual rate a year after it. The older
+dataflow <code>ICP</code> stops in December 2025 and is not used.</p>
     </div>
 
     <div class="section level2">

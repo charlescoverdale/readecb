@@ -25,7 +25,9 @@ ecb_money_supply(
 
   First and last period: a year (`"2024"`), quarter (`"2024-Q1"`), month
   (`"2024-03"`) or day (`"2024-03-15"`), or a `Date`. Both ends are
-  included. The default, `NULL`, is everything there is.
+  included: for a monthly series, a day stands for the month it is in,
+  and the same goes for quarters and years. The default, `NULL`, is
+  everything there is.
 
 - cache:
 
@@ -38,6 +40,14 @@ A data frame with the columns `date` (the first day of the month) and
 `value`, in EUR million.
 
 ## Details
+
+Growth worked out from these amounts is not the growth that the ECB
+announces. The ECB leaves out changes that do not come from
+transactions, such as movements in exchange rates and reclassifications.
+In October 2026 M3 was 4.0 per cent larger than a year before, and the
+ECB's rate was 3.6. For that rate, use
+`ecb_get("BSI", "M.U2.Y.V.M30.X.I.U2.2300.Z01.A")`, with `M10` in place
+of `M30` for M1.
 
 The ECB's own names for these series:
 
@@ -62,6 +72,8 @@ countries that were yet to use it.
 op <- options(readecb.cache_dir = tempdir())
 try(ecb_money_supply("M1", from = "2024"))
 #> Downloading from the European Central Bank.
+#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■                 
+#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
 #>          date    value
 #> 1  2024-01-01 10210376
 #> 2  2024-02-01 10179908

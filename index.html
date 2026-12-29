@@ -58,7 +58,7 @@
 <p>The ECB publishes the figures to follow all of this, free, on its <a href="https://data.ecb.europa.eu" class="external-link">Data Portal</a>. A few things make them hard to use:</p>
 <ul>
 <li>
-<strong>Every series has a key.</strong> What companies pay to borrow is <code>MIR.M.U2.B.A2I.AM.R.A.2240.EUR.N</code>. A few letters away, <code>MIR.M.U2.B.A2B.F.R.A.2250.EUR.N</code> is what households pay on consumer loans fixed for up to a year: 7.15 per cent in October 2026, not 3.91. This package mixed up those two up to and including version 0.1.5</li>
+<strong>Every series has a key.</strong> What companies pay to borrow is <code>MIR.M.U2.B.A2I.AM.R.A.2240.EUR.N</code>. A few letters away, <code>MIR.M.U2.B.A2B.F.R.A.2250.EUR.N</code> is what households pay on consumer loans at a variable rate, or fixed for up to a year: 7.15 per cent in October 2026, not 3.91. This package mixed up those two up to and including version 0.1.5</li>
 <li>
 <strong>Series move.</strong> Inflation went to a new dataset in 2026. The old one still answers, but it stops in December 2025</li>
 <li>
@@ -319,14 +319,14 @@
 </h3>
 <ul>
 <li>
-<strong>Which euro area.</strong> <code>"U2"</code> is what the ECB calls “Euro area (changing composition)”: the countries that used the euro at the time. For inflation, <code>ecb_hicp("I10")</code> is the 21 of today in every year since 1999</li>
+<strong>Which euro area.</strong> <code>"U2"</code> is what the ECB calls “Euro area (changing composition)”: the countries that used the euro at the time. For inflation, <code>ecb_hicp("I10")</code> is the 21 of today throughout, from December 2000 (the index starts a year earlier)</li>
 <li>
 <strong>Country codes</strong> are the usual two letters. Greece is <code>"GR"</code>
 </li>
 <li>
 <strong>Weekends and holidays</strong> have no exchange rate, yield or short-term rate, so those days are not in the table. The key rates have every day</li>
 <li>
-<strong>The season.</strong> The money supply and the price index are not adjusted for it. The help page of <code><a href="reference/ecb_money_supply.html">ecb_money_supply()</a></code> has the key of the adjusted M3</li>
+<strong>The season.</strong> The money supply and the price index are not adjusted for it. The help page of <code><a href="reference/ecb_money_supply.html">ecb_money_supply()</a></code> has the key of the adjusted M3, and of the growth rate that the ECB announces</li>
 <li>
 <strong>Company loans</strong> count overdrafts, and leave out banks and other financial firms. Consumer loans are not in either borrowing function</li>
 <li>

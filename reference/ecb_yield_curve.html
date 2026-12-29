@@ -66,7 +66,8 @@ months, such as <code>"6M"</code>, <code>"2Y"</code>, <code>"10Y"</code> (the de
 <dt id="arg-from-to">from, to<a class="anchor" aria-label="anchor" href="#arg-from-to"></a></dt>
 <dd><p>First and last period: a year (<code>"2024"</code>), quarter (<code>"2024-Q1"</code>),
 month (<code>"2024-03"</code>) or day (<code>"2024-03-15"</code>), or a <code>Date</code>. Both ends are
-included. The default, <code>NULL</code>, is everything there is.</p></dd>
+included: for a monthly series, a day stands for the month it is in, and the same
+goes for quarters and years. The default, <code>NULL</code>, is everything there is.</p></dd>
 
 
 <dt id="arg-cache">cache<a class="anchor" aria-label="anchor" href="#arg-cache"></a></dt>
@@ -92,6 +93,8 @@ countries that used the euro on the day.</p>
 <span class="r-in"><span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>readecb.cache_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu">ecb_yield_curve</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2Y"</span>, <span class="st">"10Y"</span><span class="op">)</span>, from <span class="op">=</span> <span class="st">"2026-12"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Downloading from the European Central Bank.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 2s for throttling delay <span style="color: #00BB00;">■■■■■■■■■■■■■■■                 </span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 2s for throttling delay <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  </span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          date tenor    value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1  2026-12-01    2Y 3.073256</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2  2026-12-02    2Y 3.088912</span>
@@ -111,24 +114,26 @@ countries that used the euro on the day.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 16 2026-12-22    2Y 3.000274</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 17 2026-12-23    2Y 3.026665</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 18 2026-12-24    2Y 3.022015</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 19 2026-12-01   10Y 3.345438</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 20 2026-12-02   10Y 3.347779</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 21 2026-12-03   10Y 3.308939</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 22 2026-12-04   10Y 3.265007</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 23 2026-12-07   10Y 3.255856</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 24 2026-12-08   10Y 3.229206</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 25 2026-12-09   10Y 3.230202</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 26 2026-12-10   10Y 3.200668</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 27 2026-12-11   10Y 3.166063</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 28 2026-12-14   10Y 3.156220</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 29 2026-12-15   10Y 3.158853</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 30 2026-12-16   10Y 3.152374</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 31 2026-12-17   10Y 3.213925</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 32 2026-12-18   10Y 3.235354</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 33 2026-12-21   10Y 3.255836</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 34 2026-12-22   10Y 3.279834</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 35 2026-12-23   10Y 3.295330</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 36 2026-12-24   10Y 3.299950</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 19 2026-12-28    2Y 3.004994</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 20 2026-12-01   10Y 3.345438</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 21 2026-12-02   10Y 3.347779</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 22 2026-12-03   10Y 3.308939</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 23 2026-12-04   10Y 3.265007</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 24 2026-12-07   10Y 3.255856</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 25 2026-12-08   10Y 3.229206</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 26 2026-12-09   10Y 3.230202</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 27 2026-12-10   10Y 3.200668</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 28 2026-12-11   10Y 3.166063</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 29 2026-12-14   10Y 3.156220</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 30 2026-12-15   10Y 3.158853</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 31 2026-12-16   10Y 3.152374</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 32 2026-12-17   10Y 3.213925</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 33 2026-12-18   10Y 3.235354</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 34 2026-12-21   10Y 3.255836</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 35 2026-12-22   10Y 3.279834</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 36 2026-12-23   10Y 3.295330</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 37 2026-12-24   10Y 3.299950</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 38 2026-12-28   10Y 3.309415</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>

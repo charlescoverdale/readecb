@@ -16,8 +16,9 @@ Portal](https://data.ecb.europa.eu). A few things make them hard to use:
 - **Every series has a key.** What companies pay to borrow is
   `MIR.M.U2.B.A2I.AM.R.A.2240.EUR.N`. A few letters away,
   `MIR.M.U2.B.A2B.F.R.A.2250.EUR.N` is what households pay on consumer
-  loans fixed for up to a year: 7.15 per cent in October 2026, not 3.91.
-  This package mixed up those two up to and including version 0.1.5
+  loans at a variable rate, or fixed for up to a year: 7.15 per cent in
+  October 2026, not 3.91. This package mixed up those two up to and
+  including version 0.1.5
 - **Series move.** Inflation went to a new dataset in 2026. The old one
   still answers, but it stops in December 2025
 - **The euro area grows.** Some figures cover the countries that used
@@ -234,15 +235,16 @@ Portal](https://data.ecb.europa.eu) and use
 
 - **Which euro area.** `"U2"` is what the ECB calls “Euro area (changing
   composition)”: the countries that used the euro at the time. For
-  inflation, `ecb_hicp("I10")` is the 21 of today in every year since
-  1999
+  inflation, `ecb_hicp("I10")` is the 21 of today throughout, from
+  December 2000 (the index starts a year earlier)
 - **Country codes** are the usual two letters. Greece is `"GR"`
 - **Weekends and holidays** have no exchange rate, yield or short-term
   rate, so those days are not in the table. The key rates have every day
 - **The season.** The money supply and the price index are not adjusted
   for it. The help page of
   [`ecb_money_supply()`](https://charlescoverdale.github.io/readecb/reference/ecb_money_supply.md)
-  has the key of the adjusted M3
+  has the key of the adjusted M3, and of the growth rate that the ECB
+  announces
 - **Company loans** count overdrafts, and leave out banks and other
   financial firms. Consumer loans are not in either borrowing function
 - **Saved files.** Downloads are kept in
