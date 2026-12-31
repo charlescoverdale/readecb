@@ -20,6 +20,6 @@ The number of files deleted, invisibly.
 ``` r
 op <- options(readecb.cache_dir = file.path(tempdir(), "readecb"))
 clear_cache()
-#> Deleted 0 saved files from /tmp/RtmpD9MTIG/readecb.
+#> Deleted 0 saved files from /tmp/RtmpHVHbyd/readecb.
 options(op)
 ```

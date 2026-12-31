@@ -44,7 +44,7 @@ A data frame with the columns `date` (the first day of the month) and
 Growth worked out from these amounts is not the growth that the ECB
 announces. The ECB leaves out changes that do not come from
 transactions, such as movements in exchange rates and reclassifications.
-In October 2026 M3 was 4.0 per cent larger than a year before, and the
+In October 2026 M3 was 4.1 per cent larger than a year before, and the
 ECB's rate was 3.6. For that rate, use
 `ecb_get("BSI", "M.U2.Y.V.M30.X.I.U2.2300.Z01.A")`, with `M10` in place
 of `M30` for M1.
@@ -72,8 +72,6 @@ countries that were yet to use it.
 op <- options(readecb.cache_dir = tempdir())
 try(ecb_money_supply("M1", from = "2024"))
 #> Downloading from the European Central Bank.
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■                 
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
 #>          date    value
 #> 1  2024-01-01 10210376
 #> 2  2024-02-01 10179908
@@ -107,8 +105,9 @@ try(ecb_money_supply("M1", from = "2024"))
 #> 30 2026-06-01 11380962
 #> 31 2026-07-01 11321233
 #> 32 2026-08-01 11293916
-#> 33 2026-09-01 11345152
-#> 34 2026-10-01 11338170
+#> 33 2026-09-01 11345123
+#> 34 2026-10-01 11336247
+#> 35 2026-11-01 11423268
 options(op)
 # }
 ```

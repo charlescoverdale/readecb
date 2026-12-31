@@ -57,8 +57,6 @@ same in every country that uses the euro on the day.
 op <- options(readecb.cache_dir = tempdir())
 try(ecb_policy_rates(from = "2022"))
 #> Downloading from the European Central Bank.
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■                 
-#> Waiting 2s for throttling delay ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
 #>            date                  rate value
 #> 1    2022-01-01 Deposit facility rate -0.50
 #> 2    2022-01-01 Main refinancing rate  0.00
@@ -5532,6 +5530,12 @@ try(ecb_policy_rates(from = "2022"))
 #> 5470 2026-12-29 Deposit facility rate  2.75
 #> 5471 2026-12-29 Main refinancing rate  2.90
 #> 5472 2026-12-29 Marginal lending rate  3.15
+#> 5473 2026-12-30 Deposit facility rate  2.75
+#> 5474 2026-12-30 Main refinancing rate  2.90
+#> 5475 2026-12-30 Marginal lending rate  3.15
+#> 5476 2026-12-31 Deposit facility rate  2.75
+#> 5477 2026-12-31 Main refinancing rate  2.90
+#> 5478 2026-12-31 Marginal lending rate  3.15
 options(op)
 # }
 ```
