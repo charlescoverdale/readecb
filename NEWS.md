@@ -23,6 +23,12 @@ the ECB's code for the 21 countries that use the euro now, in every year.
   such as the Greek drachma and the Lithuanian litas, and `ecb_exchange_rate()`
   refused them.
 
+## A growth rate in the help
+
+The help of `ecb_money_supply()` said that the amounts of M3 grew by 4.0 per cent in the year
+to October 2026. That is the growth of the seasonally adjusted series. The amounts that the
+function gives grew by 4.1.
+
 ## Corrections: results change
 
 Results from version 0.1.5 that use any of these should be run again.

@@ -35,7 +35,7 @@ season. For M3 with the adjustment, use
 \details{
 Growth worked out from these amounts is not the growth that the ECB announces. The
 ECB leaves out changes that do not come from transactions, such as movements in
-exchange rates and reclassifications. In October 2026 M3 was 4.0 per cent larger than
+exchange rates and reclassifications. In October 2026 M3 was 4.1 per cent larger than
 a year before, and the ECB's rate was 3.6. For that rate, use
 \code{ecb_get("BSI", "M.U2.Y.V.M30.X.I.U2.2300.Z01.A")}, with \code{M10} in place of \code{M30} for
 M1.

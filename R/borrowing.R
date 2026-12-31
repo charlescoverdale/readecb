@@ -81,7 +81,7 @@ ecb_lending_rates <- function(country = "U2", from = NULL, to = NULL, cache = TR
 #'
 #' Growth worked out from these amounts is not the growth that the ECB announces. The
 #' ECB leaves out changes that do not come from transactions, such as movements in
-#' exchange rates and reclassifications. In October 2026 M3 was 4.0 per cent larger than
+#' exchange rates and reclassifications. In October 2026 M3 was 4.1 per cent larger than
 #' a year before, and the ECB's rate was 3.6. For that rate, use
 #' `ecb_get("BSI", "M.U2.Y.V.M30.X.I.U2.2300.Z01.A")`, with `M10` in place of `M30` for
 #' M1.
